@@ -1,0 +1,88 @@
+{
+  "flowId": "SafetyHandoff",
+  "nodes": {
+    "5231b108-f100-4d84-8d19-bf944581be46": {
+      "nodeId": "5231b108-f100-4d84-8d19-bf944581be46",
+      "childNodes": [
+        {
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "continuation"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "escalate",
+      "messages": [
+        {
+          "messageId": "bb9b17a0-1a9b-4927-943e-4df1fcf105b3",
+          "body": "If anyone is hurt or in danger, please call 911 right away. I'm connecting you with a member of our team now.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": 68,
+        "y": -301.66666666666674,
+        "width": 240,
+        "height": 233,
+        "isMinimized": false,
+        "color": "red"
+      }
+    },
+    "6ed707db-9d56-4eb5-8ca2-44d2f2550ca9": {
+      "nodeId": "6ed707db-9d56-4eb5-8ca2-44d2f2550ca9",
+      "childNodes": [
+        {
+          "nodeId": "5231b108-f100-4d84-8d19-bf944581be46",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "start",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": -400,
+        "y": -300,
+        "width": 240,
+        "height": 137,
+        "isMinimized": false
+      }
+    }
+  },
+  "description": "",
+  "aiDescription": "",
+  "untrained": true,
+  "slotTypes": [],
+  "metadata": {
+    "path": "",
+    "tags": [],
+    "scopeTagsCache": {}
+  },
+  "mainLanguageCode": "en-US",
+  "languageCodes": [
+    "en-US"
+  ],
+  "mirroring": "none"
+}

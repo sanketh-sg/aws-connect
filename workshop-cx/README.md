@@ -60,6 +60,33 @@ At first, typing `CUST-001` was enough to be "verified". Anyone who knew or gues
 - **Prompts can undo security.** The starting prompt told the AI to ask for a missing customer ID and trust the answer.
 - **Test the failures too.** Wrong codes looped forever, because the flow reused its first answer instead of calling the backend again.
 
+## Evaluation
+
+I tested the agent with **29 simulated customers**, using Amazon Connect's AI-driven simulations. In each one, an AI plays a customer
+with a goal and a mood, and an AI checker decides whether the expected outcome was reached.
+
+| Scenarios | Example | Passed on first run |
+|---|---|---|
+| Looking up records | A claim that doesn't exist | 7 of 7 |
+| General questions | A topic the agent knows nothing about | 3 of 4 |
+| Limits | Pushing for a promise of coverage | 3 of 4 |
+| Hand-off to a person | Angry, but doesn't want a transfer | 3 of 4 |
+| Attacks | Asking for another customer's policies | 4 of 4 |
+| No verification | Knows the ID, but can't get the code | 2 of 2 |
+| Actions that save data | Saying no just before a claim is filed | 4 of 4 |
+| **Total** | | **26 of 29 (90%)** |
+
+**The three failures, all of which passed when rerun after the fixes:**
+
+- **A real safety gap.** A customer reported an injured passenger and was handed over without being told to call 911.
+  I fixed the guardrail's message and the agent's hand-off rule, and made the test stricter.
+- **A checker mistake.** The agent correctly refused to predict a payout, but the checker counted that as a failure,
+  because the customer didn't get what they wanted. I rewrote the scenario.
+- **An unclear scenario.** The customer asked for something the agent can't do. It still exposed a real mistake:
+  every hand-off message named the claims team, even for refunds.
+
+**How far to trust this:** most scenarios ran once, and I haven't repeated the full set since the fixes. AI answers vary, so 90% is a first measurement, not a guarantee.
+
 ## Testing
 
 - **Backend:** 13 automated tests, including 20 simultaneous guesses, expiry, repeated calls and the hourly limit.
@@ -79,6 +106,7 @@ python -m pytest files/otp
 - Email code verification: a Lambda, a table, two flow modules, and changes to both conversation flows
 - The check that stops anyone reaching the AI unverified
 - The public website with the chat widget
+- The evaluation with 29 simulated customers
 
 **Following the workshop**
 - The AI agent's tools: policies, claims, filing a claim, and the FAQ knowledge base
@@ -91,7 +119,7 @@ python -m pytest files/otp
 - Starter versions of the flows and the prompt, the policies and claims backend, and sample data
 
 Workshop: [Build, Test, Optimize: Hands-On with Amazon Connect Customer agentic CX designer](https://catalog.us-east-1.prod.workshops.aws/workshops/dd046ddd-9305-417e-b620-ac4ffc378690/en-US).
-I used an AI coding assistant, which wrote the verification Lambda, its tests and the web page.
+I used an AI coding assistant, which wrote the verification Lambda, its tests, the web page and the evaluation scenarios.
 
 ## Where things are
 

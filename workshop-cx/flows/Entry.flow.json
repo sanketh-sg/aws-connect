@@ -1,0 +1,1087 @@
+{
+  "flowId": "Entry",
+  "nodes": {
+    "0fe2fdff-fe69-44e1-a824-d9602a15c428": {
+      "nodeId": "0fe2fdff-fe69-44e1-a824-d9602a15c428",
+      "childNodes": [
+        {
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "note",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "note": {
+          "titleImage": "Check Code Logic ->",
+          "body": ""
+        }
+      },
+      "canvasMetadata": {
+        "x": 645.375092077656,
+        "y": 214.9999999999999,
+        "width": 240,
+        "height": 42,
+        "isMinimized": false
+      }
+    },
+    "138472d0-5d33-4840-9b1d-af2c06db9e9b": {
+      "nodeId": "138472d0-5d33-4840-9b1d-af2c06db9e9b",
+      "childNodes": [
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "9be540f9-6d15-4250-b3dd-d83c06afc60d",
+          "body": "I could not  find your email in our system.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": 306.3861701614311,
+        "y": 306.0800898417014,
+        "width": 240,
+        "height": 145,
+        "isMinimized": false
+      }
+    },
+    "1a0c7f42-8b31-4e57-9d20-6c4f1e8a9b01": {
+      "nodeId": "1a0c7f42-8b31-4e57-9d20-6c4f1e8a9b01",
+      "childNodes": [
+        {
+          "nodeId": "2b1d8e53-9c42-4f68-8e31-7d5a2f9b0c12",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "start",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": -1253.3333333333335,
+        "y": -459.0000000000001,
+        "width": 240,
+        "height": 305,
+        "isMinimized": false
+      }
+    },
+    "2b1d8e53-9c42-4f68-8e31-7d5a2f9b0c12": {
+      "nodeId": "2b1d8e53-9c42-4f68-8e31-7d5a2f9b0c12",
+      "childNodes": [
+        {
+          "nodeId": "8b73e4b9-f2a8-4fce-8e97-d3b08f516c78",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "contains",
+              "left": {
+                "type": "context",
+                "name": "customerId"
+              },
+              "right": {
+                "type": "constant",
+                "value": "CUST"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "3c2e9f64-ad53-4a79-9f42-8e6b3a0c1d23",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "split",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "split": {
+          "modelType": "amazon-nova-2-lite"
+        }
+      },
+      "canvasMetadata": {
+        "x": -940.0000000000001,
+        "y": -361.33333333333337,
+        "width": 240,
+        "height": 127,
+        "isMinimized": false
+      }
+    },
+    "3c2e9f64-ad53-4a79-9f42-8e6b3a0c1d23": {
+      "nodeId": "3c2e9f64-ad53-4a79-9f42-8e6b3a0c1d23",
+      "childNodes": [
+        {
+          "nodeId": "4d3fa075-be64-4b8a-8a53-9f7c4b1d2e34",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "b41f6d90-7c58-4a12-9e63-0d5a8b2c1f04",
+          "body": "Thanks for calling AnyCompany Insurance. Before we go any further, I need to verify who I'm speaking with.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": -1074.666666666667,
+        "y": -133.0000000000001,
+        "width": 240,
+        "height": 181,
+        "isMinimized": false
+      }
+    },
+    "3ca40afa-0016-42f9-bb37-ac2c64b1d952": {
+      "nodeId": "3ca40afa-0016-42f9-bb37-ac2c64b1d952",
+      "childNodes": [
+        {
+          "nodeId": "6f51c297-d086-4dac-8c75-b19e6d3f4a56",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "eq",
+              "left": {
+                "type": "local",
+                "name": "checkCode.status"
+              },
+              "right": {
+                "type": "constant",
+                "value": "VERIFIED"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "ce67fc94-4691-4d3a-b243-4f09f775a81d",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "eq",
+              "left": {
+                "type": "local",
+                "name": "checkCode.status"
+              },
+              "right": {
+                "type": "constant",
+                "value": "WRONG"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "split",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "split": {
+          "modelType": "amazon-nova-2-lite"
+        }
+      },
+      "canvasMetadata": {
+        "x": 929.375092077656,
+        "y": -2.333333333333428,
+        "width": 240,
+        "height": 230,
+        "isMinimized": false,
+        "color": "green"
+      }
+    },
+    "4d3fa075-be64-4b8a-8a53-9f7c4b1d2e34": {
+      "nodeId": "4d3fa075-be64-4b8a-8a53-9f7c4b1d2e34",
+      "childNodes": [
+        {
+          "nodeId": "d34fdacd-dfdd-40ff-ac26-fb30d9819426",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "exists",
+              "left": {
+                "type": "slot",
+                "name": "CustomerID"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "847eb325-f7d3-44fe-8a9e-209125d235da",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "not_exists",
+              "left": {
+                "type": "slot",
+                "name": "CustomerID"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "user_choice",
+      "messages": [
+        {
+          "messageId": "c52a7e01-8d69-4b23-8f74-1e6b9c3d2a15",
+          "body": "What is your customer ID? It looks like CUST-001.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [
+          {
+            "type": "context",
+            "name": "customerId",
+            "modification": "clear"
+          }
+        ],
+        "name": "",
+        "choice": {
+          "showChoices": false,
+          "multiSelect": false,
+          "choiceDisplayFormat": "dropdown",
+          "associatedSlotTypeIds": [],
+          "idField": "",
+          "labelField": "",
+          "source": "slotType",
+          "slotTypeId": "CustomerID",
+          "selectedChoiceLabel": "CustomerID"
+        }
+      },
+      "canvasMetadata": {
+        "x": -950.6666666666666,
+        "y": 115.99999999999991,
+        "width": 240,
+        "height": 296,
+        "isMinimized": false
+      }
+    },
+    "5e40b186-cf75-4c9b-9b64-a08d5c2e3f45": {
+      "nodeId": "5e40b186-cf75-4c9b-9b64-a08d5c2e3f45",
+      "childNodes": [
+        {
+          "nodeId": "4d3fa075-be64-4b8a-8a53-9f7c4b1d2e34",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "d63b8f12-9e70-4c34-9a85-2f7c0d4e3b26",
+          "body": "That ID didn't match our records. It should look like CUST-001. Please try once more.\n",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [
+          {
+            "type": "slot",
+            "name": "CustomerID",
+            "modification": "clear"
+          }
+        ],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": -961.3333333333334,
+        "y": 610.6666666666665,
+        "width": 240,
+        "height": 213,
+        "isMinimized": false
+      }
+    },
+    "6f51c297-d086-4dac-8c75-b19e6d3f4a56": {
+      "nodeId": "6f51c297-d086-4dac-8c75-b19e6d3f4a56",
+      "childNodes": [
+        {
+          "nodeId": "7a62d3a8-e197-4ebd-9d86-c2af7e405b67",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [
+          {
+            "type": "context",
+            "name": "customerId",
+            "modification": "set",
+            "value": {
+              "type": "constant",
+              "value": "{CustomerID:customerId}"
+            }
+          }
+        ],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": 311.5835174886455,
+        "y": -211.33333333333331,
+        "width": 240,
+        "height": 127,
+        "isMinimized": false,
+        "color": "green"
+      }
+    },
+    "7a62d3a8-e197-4ebd-9d86-c2af7e405b67": {
+      "nodeId": "7a62d3a8-e197-4ebd-9d86-c2af7e405b67",
+      "childNodes": [
+        {
+          "nodeId": "8b73e4b9-f2a8-4fce-8e97-d3b08f516c78",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "e74c9a23-af81-4d45-8b96-3a8d1e5f4c37",
+          "body": "Thank you, customer {customerId:NLX.Context}. You're verified.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": 700.5001841553121,
+        "y": -248.66666666666677,
+        "width": 240,
+        "height": 145,
+        "isMinimized": false
+      }
+    },
+    "7e6e7b21-ee87-44ba-9385-e64e5ab8d52a": {
+      "nodeId": "7e6e7b21-ee87-44ba-9385-e64e5ab8d52a",
+      "childNodes": [
+        {
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "in_progress"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "3ca40afa-0016-42f9-bb37-ac2c64b1d952",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "success"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "timeout"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "failure"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "data_request",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "async": false,
+        "inProgressEnabled": true,
+        "inProgressTimeout": 0
+      },
+      "canvasMetadata": {
+        "x": 641.3750920776563,
+        "y": 40.3333333333332,
+        "width": 240,
+        "height": 171,
+        "isMinimized": false,
+        "color": "green"
+      },
+      "dataRequests": [
+        {
+          "type": "custom",
+          "dataRequestId": "checkCode",
+          "name": "checkCode",
+          "payload": {
+            "type": "recursive",
+            "value": {
+              "code": {
+                "type": "constant",
+                "value": "{EmailCode:NLX.Number}"
+              }
+            }
+          },
+          "urlParams": {},
+          "headers": {},
+          "alwaysRetrigger": true
+        }
+      ]
+    },
+    "847eb325-f7d3-44fe-8a9e-209125d235da": {
+      "nodeId": "847eb325-f7d3-44fe-8a9e-209125d235da",
+      "childNodes": [
+        {
+          "nodeId": "5e40b186-cf75-4c9b-9b64-a08d5c2e3f45",
+          "name": "",
+          "conditions": []
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "continuation"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "loop",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "Retry (2 tries)",
+        "tags": [
+          {
+            "label": "identifier_retry"
+          }
+        ],
+        "loop": {
+          "type": "range",
+          "start": 1,
+          "startOperand": {
+            "type": "constant",
+            "value": 1
+          },
+          "end": 2,
+          "endOperand": {
+            "type": "constant",
+            "value": 2
+          },
+          "name": "retry"
+        }
+      },
+      "canvasMetadata": {
+        "x": -953.3333333333334,
+        "y": 445.33333333333326,
+        "width": 240,
+        "height": 181,
+        "isMinimized": false,
+        "color": "magenta"
+      }
+    },
+    "8b73e4b9-f2a8-4fce-8e97-d3b08f516c78": {
+      "nodeId": "8b73e4b9-f2a8-4fce-8e97-d3b08f516c78",
+      "childNodes": [
+        {
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "continuation"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "redirect",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "redirect": {
+          "flowId": "Main",
+          "type": "flow"
+        }
+      },
+      "canvasMetadata": {
+        "x": 1086.7501841553121,
+        "y": -323.33333333333337,
+        "width": 240,
+        "height": 111,
+        "isMinimized": false
+      }
+    },
+    "9469d1d1-fd02-43b4-94c0-ab13a1de4107": {
+      "nodeId": "9469d1d1-fd02-43b4-94c0-ab13a1de4107",
+      "childNodes": [
+        {
+          "nodeId": "cff916af-d474-4b71-9ed7-08bbc8358638",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "87c8ed88-4489-40b9-b168-390d73e77f39",
+          "body": "You have entered a wrong code. Please try again.\n",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [
+          {
+            "type": "slot",
+            "name": "EmailCode",
+            "modification": "clear"
+          }
+        ],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": 1226.227588976156,
+        "y": 466.5913521182685,
+        "width": 240,
+        "height": 195,
+        "isMinimized": false,
+        "color": "yellow"
+      }
+    },
+    "af5205f7-fd57-4f20-b217-77475d5bd63d": {
+      "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+      "childNodes": [
+        {
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "continuation"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "escalate",
+      "messages": [
+        {
+          "messageId": "5d81b545-35d8-4dce-9896-ed15275cadc3",
+          "body": "Let me connect you with a member of our team who can help. I'll pass along what we've covered so you don't have to start over.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "Escalate on repeated no-match"
+      },
+      "canvasMetadata": {
+        "x": 680.4068615987048,
+        "y": 762.3734467466934,
+        "width": 240,
+        "height": 267,
+        "isMinimized": false,
+        "color": "red"
+      }
+    },
+    "ce67fc94-4691-4d3a-b243-4f09f775a81d": {
+      "nodeId": "ce67fc94-4691-4d3a-b243-4f09f775a81d",
+      "childNodes": [
+        {
+          "nodeId": "9469d1d1-fd02-43b4-94c0-ab13a1de4107",
+          "name": "",
+          "conditions": []
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "continuation"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "loop",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "loop": {
+          "type": "range",
+          "start": 1,
+          "startOperand": {
+            "type": "constant",
+            "value": 1
+          },
+          "end": 2,
+          "endOperand": {
+            "type": "constant",
+            "value": 2
+          },
+          "name": "rangeIndex"
+        }
+      },
+      "canvasMetadata": {
+        "x": 1238.4588832400225,
+        "y": 181.63088197585316,
+        "width": 240,
+        "height": 131,
+        "isMinimized": false
+      }
+    },
+    "cff916af-d474-4b71-9ed7-08bbc8358638": {
+      "nodeId": "cff916af-d474-4b71-9ed7-08bbc8358638",
+      "childNodes": [
+        {
+          "nodeId": "7e6e7b21-ee87-44ba-9385-e64e5ab8d52a",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "exists",
+              "left": {
+                "type": "slot",
+                "name": "EmailCode"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "not_exists",
+              "left": {
+                "type": "slot",
+                "name": "EmailCode"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "user_choice",
+      "messages": [
+        {
+          "messageId": "d5192214-66a9-41cb-aa88-a4028480ece6",
+          "body": "Please type the 6-digit code. It works for 5 minutes.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "choice": {
+          "showChoices": false,
+          "multiSelect": false,
+          "choiceDisplayFormat": "dropdown",
+          "associatedSlotTypeIds": [],
+          "idField": "",
+          "labelField": "",
+          "source": "slotType",
+          "slotTypeId": "EmailCode",
+          "selectedChoiceLabel": "EmailCode"
+        }
+      },
+      "canvasMetadata": {
+        "x": 301.37509207765606,
+        "y": 32.3333333333332,
+        "width": 240,
+        "height": 246,
+        "isMinimized": false,
+        "color": "yellow"
+      }
+    },
+    "d34fdacd-dfdd-40ff-ac26-fb30d9819426": {
+      "nodeId": "d34fdacd-dfdd-40ff-ac26-fb30d9819426",
+      "childNodes": [
+        {
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "in_progress"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "d783b03e-1b0b-465c-8c98-d1b2ab3f55b0",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "success"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "timeout"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "failure"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "data_request",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "async": false,
+        "inProgressEnabled": true,
+        "inProgressTimeout": 0
+      },
+      "canvasMetadata": {
+        "x": -638.6249079223439,
+        "y": 42.99999999999993,
+        "width": 240,
+        "height": 171,
+        "isMinimized": false,
+        "color": "yellow"
+      },
+      "dataRequests": [
+        {
+          "type": "custom",
+          "dataRequestId": "sendCode",
+          "name": "sendCode",
+          "payload": {
+            "type": "recursive",
+            "value": {
+              "customerId": {
+                "type": "constant",
+                "value": "{CustomerID:customerId}"
+              }
+            }
+          },
+          "urlParams": {},
+          "headers": {},
+          "alwaysRetrigger": false
+        }
+      ]
+    },
+    "d783b03e-1b0b-465c-8c98-d1b2ab3f55b0": {
+      "nodeId": "d783b03e-1b0b-465c-8c98-d1b2ab3f55b0",
+      "childNodes": [
+        {
+          "nodeId": "f8ca4163-5db5-4976-be45-ee794710ca44",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "eq",
+              "left": {
+                "type": "local",
+                "name": "sendCode.status"
+              },
+              "right": {
+                "type": "constant",
+                "value": "SENT"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "138472d0-5d33-4840-9b1d-af2c06db9e9b",
+          "name": "",
+          "conditions": [
+            {
+              "operator": "eq",
+              "left": {
+                "type": "local",
+                "name": "sendCode.status"
+              },
+              "right": {
+                "type": "constant",
+                "value": "NO_EMAIL"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "af5205f7-fd57-4f20-b217-77475d5bd63d",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "split",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "split": {
+          "modelType": "amazon-nova-2-lite"
+        }
+      },
+      "canvasMetadata": {
+        "x": -311.95824125567714,
+        "y": 28.333333333333258,
+        "width": 240,
+        "height": 208,
+        "isMinimized": false,
+        "color": "yellow"
+      }
+    },
+    "f8ca4163-5db5-4976-be45-ee794710ca44": {
+      "nodeId": "f8ca4163-5db5-4976-be45-ee794710ca44",
+      "childNodes": [
+        {
+          "nodeId": "cff916af-d474-4b71-9ed7-08bbc8358638",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "d7b13cf1-9749-4131-93b9-5e73aee24fde",
+          "body": "I've emailed a 6-digit code to {sendCode.maskedEmail:NLX.Local}",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": 5.375092077656063,
+        "y": 34.99999999999983,
+        "width": 240,
+        "height": 145,
+        "isMinimized": false,
+        "color": "yellow"
+      }
+    },
+    "fb15026c-eb07-4b2c-8d7e-ca2d6a1bf228": {
+      "nodeId": "fb15026c-eb07-4b2c-8d7e-ca2d6a1bf228",
+      "childNodes": [
+        {
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "note",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "note": {
+          "titleImage": "Retry count 3",
+          "body": "Lambda does the counting not in  this flow"
+        }
+      },
+      "canvasMetadata": {
+        "x": 1231.3759852191688,
+        "y": 686.1844905195636,
+        "width": 240,
+        "height": 86,
+        "isMinimized": false
+      }
+    }
+  },
+  "description": "",
+  "aiDescription": "Authentication flow for AnyCompany Insurance. Verifies the caller by capturing their customer ID against the enumerated set of valid identifiers, copies the verified value into the customerId context variable, and hands off to the Main flow. Re-entry with an already-verified caller skips straight to Main. A no-match repairs and retries up to three tries, then escalates to a person.",
+  "untrained": true,
+  "slotTypes": [
+    {
+      "name": "CustomerID",
+      "type": "customerId",
+      "examples": [
+        "My customer ID is CUST-001",
+        "customer CUST-002",
+        "it's CUST-003",
+        "CUST-004",
+        "cust-005"
+      ],
+      "sensitive": false,
+      "aiDescription": "The caller's customer identifier, in the shape CUST-000. Extract it from the caller's phrase and resolve it against the enumerated set of valid customer identifiers, which canonicalises the casing.",
+      "multiSelect": false
+    },
+    {
+      "name": "EmailCode",
+      "type": "NLX.Number",
+      "examples": [],
+      "sensitive": true,
+      "aiDescription": "",
+      "multiSelect": false
+    }
+  ],
+  "metadata": {
+    "path": "workshop",
+    "tags": [],
+    "scopeTagsCache": {}
+  },
+  "mainLanguageCode": "en-US",
+  "languageCodes": [
+    "en-US"
+  ],
+  "mirroring": "none"
+}
