@@ -1,0 +1,66 @@
+{
+  "_meta": {
+    "scenario": "insurance",
+    "schemaVersion": 1,
+    "generatedFrom": "static/scenarios/insurance/openapi.yaml"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "pathPattern": "/policies",
+      "operationId": "getPolicies",
+      "collection": "policies",
+      "op": "queryByOwner",
+      "ownerParam": "customerId"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/policies/{policyId}",
+      "operationId": "getPolicyById",
+      "collection": "policies",
+      "op": "getById",
+      "idParam": "policyId"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/claims",
+      "operationId": "getClaims",
+      "collection": "claims",
+      "op": "search",
+      "searchFields": [
+        "customerId",
+        "policyId"
+      ]
+    },
+    {
+      "method": "POST",
+      "pathPattern": "/claims",
+      "operationId": "createClaim",
+      "collection": "claims",
+      "op": "create",
+      "requiredParams": [
+        "policyId",
+        "customerId",
+        "claimType",
+        "incidentDate",
+        "description",
+        "amount"
+      ],
+      "writeShape": {
+        "idPrefix": "CLM",
+        "defaults": {
+          "status": "submitted",
+          "filedDate": "$now"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/claims/{claimId}",
+      "operationId": "getClaimById",
+      "collection": "claims",
+      "op": "getById",
+      "idParam": "claimId"
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+{
+  "_meta": {
+    "scenario": "insurance",
+    "schemaVersion": 1,
+    "referenceDate": "2024-02-11",
+    "identity": {
+      "field": "customerId",
+      "values": [
+        "CUST-001",
+        "CUST-002",
+        "CUST-003",
+        "CUST-004",
+        "CUST-005"
+      ]
+    },
+    "collections": [
+      {
+        "name": "policies",
+        "idField": "policyId",
+        "ownerField": "customerId",
+        "dateFields": [
+          "effectiveDate",
+          "expirationDate"
+        ]
+      },
+      {
+        "name": "claims",
+        "idField": "claimId",
+        "ownerField": "policyId",
+        "dateFields": [
+          "filedDate",
+          "incidentDate",
+          "estimatedResolution",
+          "paidDate",
+          "notes[].date"
+        ]
+      }
+    ]
+  },
+  "policies": [
+    {
+      "policyId": "POL-001",
+      "customerId": "CUST-001",
+      "policyType": "auto",
+      "status": "active",
+      "premium": 125,
+      "premiumFrequency": "monthly",
+      "deductible": 500,
+      "effectiveDate": "2024-01-15",
+      "expirationDate": "2025-01-15",
+      "coverageDetails": {
+        "liability": 100000,
+        "collision": 50000,
+        "comprehensive": 50000,
+        "medicalPayments": 5000,
+        "uninsuredMotorist": 100000
+      },
+      "insuredItems": [
+        {
+          "itemId": "VEH-001",
+          "type": "vehicle",
+          "description": "2022 Toyota Camry",
+          "value": 28000,
+          "make": "Toyota",
+          "model": "Camry",
+          "year": 2022,
+          "vin": "4T1BF1FK5CU123456"
+        }
+      ]
+    },
+    {
+      "policyId": "POL-002",
+      "customerId": "CUST-001",
+      "policyType": "home",
+      "status": "active",
+      "premium": 185,
+      "premiumFrequency": "monthly",
+      "deductible": 1000,
+      "effectiveDate": "2024-01-01",
+      "expirationDate": "2025-01-01",
+      "coverageDetails": {
+        "dwelling": 350000,
+        "personalProperty": 175000,
+        "liability": 300000,
+        "medicalPayments": 5000,
+        "lossOfUse": 70000
+      },
+      "insuredItems": [
+        {
+          "itemId": "PROP-001",
+          "type": "property",
+          "description": "Single Family Home",
+          "value": 350000,
+          "address": "123 Oak Street, Seattle, WA 98101",
+          "squareFeet": 2200
+        }
+      ]
+    },
+    {
+      "policyId": "POL-003",
+      "customerId": "CUST-002",
+      "policyType": "auto",
+      "status": "active",
+      "premium": 95,
+      "premiumFrequency": "monthly",
+      "deductible": 750,
+      "effectiveDate": "2024-02-01",
+      "expirationDate": "2025-02-01",
+      "coverageDetails": {
+        "liability": 50000,
+        "collision": 25000,
+        "comprehensive": 25000,
+        "medicalPayments": 2500,
+        "uninsuredMotorist": 50000
+      },
+      "insuredItems": [
+        {
+          "itemId": "VEH-002",
+          "type": "vehicle",
+          "description": "2020 Honda Civic",
+          "value": 22000,
+          "make": "Honda",
+          "model": "Civic",
+          "year": 2020,
+          "vin": "2HGFC2F59LH123456"
+        }
+      ]
+    },
+    {
+      "policyId": "POL-004",
+      "customerId": "CUST-002",
+      "policyType": "life",
+      "status": "active",
+      "premium": 45,
+      "premiumFrequency": "monthly",
+      "deductible": 0,
+      "effectiveDate": "2023-06-01",
+      "expirationDate": "2043-06-01",
+      "coverageDetails": {
+        "deathBenefit": 500000,
+        "termLength": 20,
+        "beneficiaryName": "Jane Doe",
+        "beneficiaryRelation": "spouse"
+      },
+      "insuredItems": []
+    },
+    {
+      "policyId": "POL-005",
+      "customerId": "CUST-003",
+      "policyType": "health",
+      "status": "active",
+      "premium": 450,
+      "premiumFrequency": "monthly",
+      "deductible": 2500,
+      "effectiveDate": "2024-01-01",
+      "expirationDate": "2024-12-31",
+      "coverageDetails": {
+        "medicalExpenses": 1000000,
+        "prescriptionDrugs": 50000,
+        "preventiveCare": "100%",
+        "emergencyRoom": 250,
+        "outOfPocketMax": 6000
+      },
+      "insuredItems": []
+    },
+    {
+      "policyId": "POL-006",
+      "customerId": "CUST-003",
+      "policyType": "auto",
+      "status": "active",
+      "premium": 175,
+      "premiumFrequency": "monthly",
+      "deductible": 500,
+      "effectiveDate": "2024-01-01",
+      "expirationDate": "2025-01-01",
+      "coverageDetails": {
+        "liability": 150000,
+        "collision": 75000,
+        "comprehensive": 75000,
+        "medicalPayments": 10000,
+        "uninsuredMotorist": 150000
+      },
+      "insuredItems": [
+        {
+          "itemId": "VEH-003",
+          "type": "vehicle",
+          "description": "2023 BMW X5",
+          "value": 65000,
+          "make": "BMW",
+          "model": "X5",
+          "year": 2023,
+          "vin": "5UXCR6C55P9123456"
+        }
+      ]
+    },
+    {
+      "policyId": "POL-007",
+      "customerId": "CUST-004",
+      "policyType": "home",
+      "status": "active",
+      "premium": 275,
+      "premiumFrequency": "monthly",
+      "deductible": 2500,
+      "effectiveDate": "2023-12-01",
+      "expirationDate": "2024-12-01",
+      "coverageDetails": {
+        "dwelling": 550000,
+        "personalProperty": 275000,
+        "liability": 500000,
+        "medicalPayments": 10000,
+        "lossOfUse": 110000
+      },
+      "insuredItems": [
+        {
+          "itemId": "PROP-002",
+          "type": "property",
+          "description": "Single Family Home",
+          "value": 550000,
+          "address": "456 Maple Avenue, Portland, OR 97201",
+          "squareFeet": 3200
+        }
+      ]
+    },
+    {
+      "policyId": "POL-008",
+      "customerId": "CUST-004",
+      "policyType": "umbrella",
+      "status": "active",
+      "premium": 35,
+      "premiumFrequency": "monthly",
+      "deductible": 0,
+      "effectiveDate": "2024-01-01",
+      "expirationDate": "2025-01-01",
+      "coverageDetails": {
+        "liability": 1000000,
+        "underlyingAutoPolicy": "POL-009",
+        "underlyingHomePolicy": "POL-007"
+      },
+      "insuredItems": []
+    },
+    {
+      "policyId": "POL-009",
+      "customerId": "CUST-004",
+      "policyType": "auto",
+      "status": "active",
+      "premium": 210,
+      "premiumFrequency": "monthly",
+      "deductible": 500,
+      "effectiveDate": "2024-01-01",
+      "expirationDate": "2025-01-01",
+      "coverageDetails": {
+        "liability": 250000,
+        "collision": 100000,
+        "comprehensive": 100000,
+        "medicalPayments": 10000,
+        "uninsuredMotorist": 250000
+      },
+      "insuredItems": [
+        {
+          "itemId": "VEH-004",
+          "type": "vehicle",
+          "description": "2024 Tesla Model Y",
+          "value": 55000,
+          "make": "Tesla",
+          "model": "Model Y",
+          "year": 2024,
+          "vin": "7SAYGDEE5PA123456"
+        }
+      ]
+    },
+    {
+      "policyId": "POL-010",
+      "customerId": "CUST-005",
+      "policyType": "life",
+      "status": "active",
+      "premium": 85,
+      "premiumFrequency": "monthly",
+      "deductible": 0,
+      "effectiveDate": "2022-09-01",
+      "expirationDate": "2052-09-01",
+      "coverageDetails": {
+        "deathBenefit": 1000000,
+        "termLength": 30,
+        "beneficiaryName": "Sofía Martínez",
+        "beneficiaryRelation": "spouse"
+      },
+      "insuredItems": []
+    }
+  ],
+  "claims": [
+    {
+      "claimId": "CLM-001",
+      "policyId": "POL-001",
+      "customerId": "CUST-001",
+      "claimType": "collision",
+      "status": "submitted",
+      "filedDate": "2024-02-10T14:30:00Z",
+      "incidentDate": "2024-02-09T08:15:00Z",
+      "description": "Rear-ended at traffic light on Highway 99. Other driver at fault.",
+      "amount": 4500,
+      "notes": [
+        {
+          "date": "2024-02-10T14:30:00Z",
+          "author": "System",
+          "content": "Claim submitted via online portal"
+        }
+      ]
+    },
+    {
+      "claimId": "CLM-002",
+      "policyId": "POL-002",
+      "customerId": "CUST-001",
+      "claimType": "property-damage",
+      "status": "under-review",
+      "filedDate": "2024-01-25T10:00:00Z",
+      "incidentDate": "2024-01-24T03:30:00Z",
+      "description": "Water damage from burst pipe in basement during cold snap.",
+      "amount": 12500,
+      "adjuster": "Alejandro Rosalez",
+      "estimatedResolution": "2024-02-15",
+      "notes": [
+        {
+          "date": "2024-01-25T10:00:00Z",
+          "author": "System",
+          "content": "Claim submitted via phone"
+        },
+        {
+          "date": "2024-01-26T09:00:00Z",
+          "author": "Alejandro Rosalez",
+          "content": "Claim assigned. Scheduling inspection for 01/28."
+        }
+      ]
+    },
+    {
+      "claimId": "CLM-003",
+      "policyId": "POL-006",
+      "customerId": "CUST-003",
+      "claimType": "comprehensive",
+      "status": "approved",
+      "filedDate": "2024-01-15T16:45:00Z",
+      "incidentDate": "2024-01-14T22:00:00Z",
+      "description": "Vehicle broken into in parking garage. Window smashed, stereo and GPS stolen.",
+      "amount": 2800,
+      "approvedAmount": 2300,
+      "adjuster": "Ana Carolina Silva",
+      "estimatedResolution": "2024-02-01",
+      "notes": [
+        {
+          "date": "2024-01-15T16:45:00Z",
+          "author": "System",
+          "content": "Claim submitted via mobile app"
+        },
+        {
+          "date": "2024-01-18T11:00:00Z",
+          "author": "Ana Carolina Silva",
+          "content": "Claim approved for $2,300 after $500 deductible."
+        }
+      ]
+    },
+    {
+      "claimId": "CLM-004",
+      "policyId": "POL-003",
+      "customerId": "CUST-002",
+      "claimType": "collision",
+      "status": "denied",
+      "filedDate": "2024-01-05T09:20:00Z",
+      "incidentDate": "2024-01-04T17:30:00Z",
+      "description": "Single vehicle accident - hit guardrail on icy road.",
+      "amount": 8500,
+      "approvedAmount": 0,
+      "adjuster": "Nikhil Jayashankar",
+      "denialReason": "No coverage in force on the incident date - the incident predates the policy's effective date.",
+      "notes": [
+        {
+          "date": "2024-01-05T09:20:00Z",
+          "author": "System",
+          "content": "Claim submitted via online portal"
+        },
+        {
+          "date": "2024-01-08T14:30:00Z",
+          "author": "Nikhil Jayashankar",
+          "content": "Claim denied - incident date falls before the policy's effective date, so no coverage was in force."
+        }
+      ]
+    },
+    {
+      "claimId": "CLM-005",
+      "policyId": "POL-007",
+      "customerId": "CUST-004",
+      "claimType": "property-damage",
+      "status": "paid",
+      "filedDate": "2023-12-20T11:00:00Z",
+      "incidentDate": "2023-12-19T02:00:00Z",
+      "description": "Tree fell on roof during windstorm causing significant damage.",
+      "amount": 18000,
+      "approvedAmount": 15500,
+      "adjuster": "Terry Whitlock",
+      "paidDate": "2024-01-12T00:00:00Z",
+      "paidAmount": 15500,
+      "notes": [
+        {
+          "date": "2023-12-20T11:00:00Z",
+          "author": "System",
+          "content": "Claim submitted via emergency hotline"
+        },
+        {
+          "date": "2024-01-12T00:00:00Z",
+          "author": "System",
+          "content": "Payment of $15,500 issued via direct deposit."
+        }
+      ]
+    }
+  ]
+}

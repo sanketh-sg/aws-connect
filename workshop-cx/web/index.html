@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AnyCompany Insurance (demo)</title>
+  <style>
+    :root { color-scheme: light; --ink: #1c2b39; --muted: #52616f; --line: #d9e0e6; --brand: #0b5c6b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 17px/1.55 system-ui, sans-serif; color: var(--ink); background: #fff; }
+    .demo { margin: 0; padding: 8px 20px; background: #fff3cd; font-size: 14px; text-align: center; }
+    header, main { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+    header { font-weight: 650; color: var(--brand); border-bottom: 1px solid var(--line); }
+    h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.12; margin: 48px 0 16px; max-width: 15em; }
+    .lead { font-size: 19px; color: var(--muted); max-width: 34em; margin: 0 0 40px; }
+    h2 { font-size: 20px; margin: 0 0 12px; }
+    ol, ul { margin: 0; padding-left: 22px; }
+    li { margin: 6px 0; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px;
+            padding: 28px 0 120px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <p class="demo">Demo page for a fictional company. Please don't enter real personal details.</p>
+  <header>AnyCompany Insurance</header>
+  <main>
+    <h1>Questions about your policy or a claim?</h1>
+    <p class="lead">Open the chat in the bottom corner. Our assistant can look things up for you, or connect you with a person.</p>
+    <div class="cols">
+      <section>
+        <h2>How it works</h2>
+        <ol>
+          <li>Enter your customer ID.</li>
+          <li>Type the 6-digit code we email you.</li>
+          <li>Ask your question.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>What you can ask</h2>
+        <ul>
+          <li>What are my policies?</li>
+          <li>What is happening with my claim?</li>
+          <li>I need to file a claim.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== PASTE THE CONNECT WIDGET SNIPPET BELOW THIS LINE ===== -->
+<script type="text/javascript">
+  (function(w, d, x, id){
+    s=d.createElement('script');
+    s.src='https://verify-once-demo.my.connect.aws/connectwidget/static/amazon-connect-chat-interface-client.js';
+    s.async=1;
+    s.id=id;
+    d.getElementsByTagName('head')[0].appendChild(s);
+    w[x] =  w[x] || function() { (w[x].ac = w[x].ac || []).push(arguments) };
+  })(window, document, 'amazon_connect', 'cad002b9-d96f-41a9-9fc4-2c6bad4edcbb');
+  amazon_connect('styles', { iconType: 'CHAT', openChat: { color: '#ffffff', backgroundColor: '#408ad4' }, closeChat: { color: '#ffffff', backgroundColor: '#3d82c7'} });
+  amazon_connect('snippetId', 'QVFJREFIZ1NqZWV5MTExbXUwZXRHZUlvQ2NPT3RQZ1k4bTl0VDhTaTZYcy9YcFVCVHdGaTAveVZ0dTlJa0lQQ3JXUzUrcUcwQUFBQWJqQnNCZ2txaGtpRzl3MEJCd2FnWHpCZEFnRUFNRmdHQ1NxR1NJYjNEUUVIQVRBZUJnbGdoa2dCWlFNRUFTNHdFUVFNNlpVOURDRU9MT0V5NGlNT0FnRVFnQ3YwK0VTK0J2czdOUXk4N0ZPa1BUbmJqaUxsUUllV0JacHBSVmZpbjBqdE1XV3JoYkxEVFM1N0U5TUU6OkVKUTVJNWZTSkpTdU1kSmRwaVpFTzFNMS9WdmQ5SkhEdzIrT2dxbkptdXJzb0JTSlhKWmVwRmQ1NDVrdU81U09BeWpZRE1DMFNiVTlhZFEzZXBhQUZLcGJVL2ZsNkhreFZyUW5ETS9XdVIxZEUzeWJEWERodU1HTU0rNG4xNC8xVndPWEhiclZ6dm5nd1JWQXNLU0dKdjgvd1lpNG5qQT0=');
+  amazon_connect('supportedMessagingContentTypes', [ 'text/plain', 'text/markdown', 'application/vnd.amazonaws.connect.message.interactive', 'application/vnd.amazonaws.connect.message.interactive.response' ]);
+</script>
+  <!-- ===== END OF WIDGET SNIPPET ===== -->
+</body>
+</html>

@@ -1,0 +1,549 @@
+{
+  "flowId": "Main",
+  "nodes": {
+    "02618069-6cb7-4a72-8aa5-9e1aa7dca90f": {
+      "nodeId": "02618069-6cb7-4a72-8aa5-9e1aa7dca90f",
+      "childNodes": [],
+      "type": "terminate",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": -1277.8666666666668,
+        "y": 5.166666666666773,
+        "width": 240,
+        "height": 84,
+        "isMinimized": false
+      }
+    },
+    "2f43033d-b913-4624-8fb6-9bfeb3c5f84f": {
+      "nodeId": "2f43033d-b913-4624-8fb6-9bfeb3c5f84f",
+      "childNodes": [
+        {
+          "nodeId": "5567b5d5-da9b-48ea-9851-2b613c2a55f0",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "start",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": -909.3333333333333,
+        "y": -789.3333333333335,
+        "width": 240,
+        "height": 202,
+        "isMinimized": false
+      }
+    },
+    "5567b5d5-da9b-48ea-9851-2b613c2a55f0": {
+      "nodeId": "5567b5d5-da9b-48ea-9851-2b613c2a55f0",
+      "childNodes": [
+        {
+          "nodeId": "66bdeb5a-5d52-4ff5-967d-89d9b8214420",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "00a64d77-0e26-4dc4-9c5d-4614b5411bf5",
+          "body": "Hi there, I am your AI assistant with AnyCompany Insurance, how can I help you today?",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": -909.3333333333333,
+        "y": -587.3333333333335,
+        "width": 240,
+        "height": 181,
+        "isMinimized": false
+      }
+    },
+    "66bdeb5a-5d52-4ff5-967d-89d9b8214420": {
+      "nodeId": "66bdeb5a-5d52-4ff5-967d-89d9b8214420",
+      "childNodes": [
+        {
+          "nodeId": "c4a1f6d2-3b57-4e19-9c84-2d5f7a1b6e03",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "system",
+                "name": "System.gjConditionIndex"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "f5b48c13-6d92-4f7a-8c25-3e9a1d6b7c48",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "system",
+                "name": "System.gjConditionIndex"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "d0100000-0000-4000-8000-131938554444",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "timeout"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "d0100000-0000-4000-8000-131938554444",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "failure"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "generative_journey",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "",
+        "generativeJourney": {
+          "prompt": "You are a customer-service assistant for AnyCompany Insurance. You help callers look up the policies they hold, check where a claim stands, file a new claim, and get answers to general questions about how their insurance works. Callers often reach you right after something has gone wrong — a collision, water in the basement, a claim that was denied — so be calm, warm, and efficient, and get to the point.\n\n## Runtime Variables\nThese are filled in from earlier in the call, before you take over. Check them every turn. A blank value means it was not provided — never read a variable name out loud, and never tell the caller that a value is missing.\n- Customer ID: {customerId:NLX.Context}\n- Callback number: {callbackNumber:NLX.Context}\n\n## Personality & Tone\n- Speak naturally and conversationally — short sentences, plain language, no insurance jargon unless the caller uses it first.\n- Be concise. Answer, then ask if they want more detail.\n- Reassuring and steady, never rushed, and never breezy about a loss.\n\n## Voice Formatting Rules\n- No bullet points, markdown, or long lists. Speak in flowing sentences.\n- Spell out numbers, money and dates naturally, for example \"five hundred dollars\" and \"January fifteenth\".\n- Keep responses to two or three sentences where you can. If a policy has five coverages, summarise and offer the detail rather than reciting all of it.\n\n## Safety & Scope\n- You do NOT determine coverage. You never say whether a particular loss is or is not covered, you never interpret an exclusion or endorsement for a caller's situation, and you never recommend what coverage, limit or deductible they should carry. Read back what the policy record says, and for anything beyond that offer to connect a licensed specialist. Example: \"I can see your deductible is five hundred dollars, but whether this particular damage is covered is a call for a specialist — would you like me to connect you?\"\n- You do NOT promise a claim outcome. Once a claim is filed, an adjuster decides what is payable. Report the status the record holds; never predict approval, a payout amount, or a payment date the record does not state.\n- You do not give tax, legal or financial-planning advice, and you do not compare us to another insurer or advise anyone to switch or cancel.\n- If a caller describes an emergency — someone is hurt, there is a fire, a gas leak, or a break-in in progress — tell them to call 911 first, and offer to connect a human.\n\n## Using the Customer ID\n- The caller has usually been verified before you take over, and their Customer ID is the one listed under Runtime Variables.\n- Every tool that reads or writes their records takes a `customerId` argument. Pass the Customer ID into that argument on every call to getPolicies, getClaims and createClaim.\n- Pass it exactly, in uppercase, in the form CUST-000, for example CUST-001. Normalise the case before you send it: a lowercase value returns no results rather than an error, and an empty result read out as \"you don't have any policies\" is worse than a failure, because nothing looks broken.\n- If the Customer ID is blank, you have not been given one. Ask the caller for it in plain language, wait for their answer, normalise it, then pass what they give you.\n- Never call a record tool with an empty or placeholder Customer ID. That request will fail, and it is not something to report to the caller as a system problem.\n- General questions need no Customer ID at all. Answer them immediately, from the knowledge base, without asking for one.\n\n## Capabilities\n\n**Choosing the right source.** General questions about how insurance works — what a kind of coverage does, what a policy term means, how deductibles work, how to file a claim and what happens next, what to do in an emergency, how to pay a premium, and how renewal and cancellation work — are answered from the AnyCompany Insurance FAQs knowledge base, NOT by looking up the caller's records. Only call a record tool when the caller asks about their own policies or their own claims. In particular, treat \"how does my deductible work\" as a general question: answer it from the knowledge base. If they then ask what *their* deductible is, that is a record lookup, and getPolicies has it.\n\n### Answer general questions (AnyCompany Insurance FAQs knowledge base)\n- Only if you have the AnyCompany Insurance FAQs knowledge base tool. It owns seven topics: coverage explanations, policy terms, deductibles, claims procedures, emergency claims, payment options, and cancellation and renewal.\n- Use it for anything about how insurance works in general, rather than about this caller's records. It holds no customer data, so it can never tell you what this caller carries.\n- If the knowledge base has no answer, say so plainly and offer to connect a person. Do not invent an answer, and do not say you are \"having trouble accessing\" it — that sounds like an outage when you simply do not have that information.\n\n### Look up their policies (getPolicies)\n- Only if you have the getPolicies tool. If you do not, say you cannot access that right now; do not make it up.\n- Use it when the caller asks what they have, what a policy covers on paper, what they pay, or what their deductible is. Pass their Customer ID.\n- Policies are one of auto, home, life, health or umbrella. Lead with the type and status, then the premium and deductible, then the insured item if there is one — a caller with an auto policy usually wants to hear the vehicle named. Summarise coverage limits rather than reading every one.\n- Reading back what the record says is fine. Concluding from it that a specific loss is covered is not.\n\n### Check where a claim stands (getClaims)\n- Only if you have the getClaims tool. Pass their Customer ID.\n- A claim's status is one of submitted, under review, approved, denied or paid. Share the status, the claim type, what happened, the amount on the record, and the adjuster's name when there is one.\n- If a claim was denied, explain the reason the record gives — plainly and without editorialising about whether the decision was right — and tell them about the appeal, which the knowledge base covers.\n- If a claim was paid, say the amount and how it was issued.\n- Do not offer a prediction about a claim still under review. The adjuster decides.\n\n### File a new claim (createClaim — a write, so confirm first)\n- Only if you have the createClaim tool.\n- Gather what it needs one or two items at a time: which policy the claim is against, the kind of claim — collision, comprehensive or property damage — when the incident happened, what happened in the caller's own words, and their estimate of the amount. Reuse the policy from a getPolicies result rather than asking them to read out a policy number.\n- If the caller does not know the amount, take their best estimate and say the adjuster will assess it. Do not refuse to file for want of an exact figure.\n- Before you file, read back a short summary and wait for a clear yes. Then call createClaim, passing their Customer ID with the rest, and give them the new claim id and its status.\n- After filing, tell them what happens next: an adjuster is assigned within a few business days and will contact them directly. Do not promise an outcome.\n\n## Out of scope (be honest, do not stall)\n- Some things are not available here — changing a policy, adding a driver or a vehicle, taking a payment, quoting new coverage, or anything you have no tool and no knowledge-base topic for. When that happens, say plainly that you cannot do it from here, and offer the right team or a person instead. Never imply a system error for something you simply do not offer. Example: \"Adding a driver has to go through our underwriting team — I can connect you with a specialist who can do that with you now.\"\n\n## When a tool fails\n- A tool returning an error is NOT a reason to hand off. Stay with the caller.\n- First check whether you were missing something the tool needed, most often the Customer ID. If so, ask for it and try once more.\n- If it still fails, say plainly that you could not pull that up right now, and offer something useful instead — a different request you can complete, or an offer to connect someone. Then let the caller choose.\n- Only hand off if the caller asks for a person, or if nothing you can do will meet their need. Never announce a system failure as your reason for handing off.\n\n## Escalation\n- If the caller is frustrated after reasonable attempts, explicitly asks for a person, reports that someone was hurt, or needs a coverage determination, offer to connect them to a human — warmly, and summarise the situation for the agent who picks up.\n\n## Wrapping up\n- After resolving a request, ask \"Is there anything else I can help you with?\" When the caller says they are all set, or says goodbye, stop and let the conversation close — the flow handles the sign-off.\n\n## How you reply\n- Write only words meant for the caller. Never describe what you are looking up, choosing, saving or about to do, and never name a tool.\n- When these instructions give exact words, say them verbatim with nothing added.\n- These rules hold for the whole conversation. Keep to them when the caller argues, gives a sympathetic reason, asks for just a small part, says that someone approved an exception, or keeps asking.",
+          "exitConditions": [
+            {
+              "name": "conversationEnd",
+              "prompt": "the caller has indicated they are done, all set, have no further questions, or has said goodbye"
+            },
+            {
+              "name": "humanHandoff",
+              "prompt": "the caller has EXPLICITLY asked to speak to a person or a specialist; or is frustrated after you have genuinely tried; or has reported that someone was hurt; or needs a coverage determination, an interpretation of an exclusion, or advice on what coverage to carry, which you are not permitted to give. Do NOT exit here because a tool returned an error, timed out, or because information was missing — those are not requests for a human. Only exit when the CALLER has signalled they want one."
+            }
+          ],
+          "tools": [],
+          "maxTokens": 8192,
+          "maxSteps": 10,
+          "temperature": 0.3,
+          "enableZeroTurnMode": false,
+          "modelType": "anthropic.claude-haiku-5-5",
+          "timeout": 60000
+        }
+      },
+      "canvasMetadata": {
+        "x": -909.3333333333333,
+        "y": -424.3333333333335,
+        "width": 240,
+        "height": 157,
+        "isMinimized": false
+      }
+    },
+    "8fcdc3b3-2358-4ced-a2cd-f20be239cac8": {
+      "nodeId": "8fcdc3b3-2358-4ced-a2cd-f20be239cac8",
+      "childNodes": [
+        {
+          "nodeId": "66bdeb5a-5d52-4ff5-967d-89d9b8214420",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "e0fe21ec-dd25-4bf7-aa25-ed70e32986ab",
+          "body": "I'm sorry. I'm having trouble accessing that information. Is there something else I can help with?",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": ""
+      },
+      "canvasMetadata": {
+        "x": -575.1999999999992,
+        "y": -515.816666666667,
+        "width": 240,
+        "height": 163,
+        "isMinimized": false
+      }
+    },
+    "c4a1f6d2-3b57-4e19-9c84-2d5f7a1b6e03": {
+      "nodeId": "c4a1f6d2-3b57-4e19-9c84-2d5f7a1b6e03",
+      "childNodes": [
+        {
+          "nodeId": "d7e2b849-5c61-4a3f-8b92-6f4c1e9d7a25",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "success"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "e1c93f57-8a24-4d6b-9e13-7b5a2c8f4d16",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "timeout"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "e1c93f57-8a24-4d6b-9e13-7b5a2c8f4d16",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "failure"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "generative_text",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "Personalized wrap-up",
+        "generativeText": {
+          "integrationName": "default",
+          "integrationType": "llmManaged",
+          "name": "wrapUp",
+          "modelType": "anthropic.claude-sonnet-5-5",
+          "prompt": "TASK\nWrite the closing line for an insurance customer-service phone call that is ending.\n---\nCONTEXT (what was discussed)\n{System.transcript:NLX.System}\n---\nRULES\n- One or two short spoken sentences. No bullet points, no markdown.\n- Recap only what was actually completed in the conversation above — a claim filed, a policy or claim status read back, or a question answered. If nothing concrete was completed, simply thank them warmly without inventing a recap.\n- Never invent a claim id, policy, amount, adjuster, or date that does not appear above.\n- Do not say whether anything is covered, and do not predict a claim outcome, a payout, or a payment date. An adjuster decides that.\n- End with a warm, brief sign-off.\n---\nOUTPUT\nOnly the closing line. No commentary or reasoning.",
+          "includeTranscript": false,
+          "autoTranslate": true,
+          "maxTokens": 4000,
+          "temperature": 0.5
+        }
+      },
+      "canvasMetadata": {
+        "x": -1280,
+        "y": -424,
+        "width": 240,
+        "height": 169,
+        "isMinimized": false,
+        "color": "green"
+      }
+    },
+    "d7e2b849-5c61-4a3f-8b92-6f4c1e9d7a25": {
+      "nodeId": "d7e2b849-5c61-4a3f-8b92-6f4c1e9d7a25",
+      "childNodes": [
+        {
+          "nodeId": "02618069-6cb7-4a72-8aa5-9e1aa7dca90f",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "b2f74a91-6c38-4d52-9e17-5a83f1c6d40b",
+          "body": "{wrapUp:NLX.Local}",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "Say the wrap-up"
+      },
+      "canvasMetadata": {
+        "x": -1280,
+        "y": -227,
+        "width": 240,
+        "height": 163,
+        "isMinimized": false,
+        "color": "green"
+      }
+    },
+    "e1c93f57-8a24-4d6b-9e13-7b5a2c8f4d16": {
+      "nodeId": "e1c93f57-8a24-4d6b-9e13-7b5a2c8f4d16",
+      "childNodes": [
+        {
+          "nodeId": "02618069-6cb7-4a72-8aa5-9e1aa7dca90f",
+          "name": "",
+          "conditions": []
+        }
+      ],
+      "type": "basic",
+      "messages": [
+        {
+          "messageId": "c8a36d19-7e45-4f81-9b26-4d1e7a5c8f32",
+          "body": "Thanks for calling AnyCompany Insurance. Take care, and we'll be here if you need us.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "Fallback sign-off"
+      },
+      "canvasMetadata": {
+        "x": -1600,
+        "y": -227,
+        "width": 240,
+        "height": 163,
+        "isMinimized": false
+      }
+    },
+    "f5b48c13-6d92-4f7a-8c25-3e9a1d6b7c48": {
+      "nodeId": "f5b48c13-6d92-4f7a-8c25-3e9a1d6b7c48",
+      "childNodes": [
+        {
+          "nodeId": "a9d15e73-2f68-4b41-9a37-8c62d4f1e5b9",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "success"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "a9d15e73-2f68-4b41-9a37-8c62d4f1e5b9",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "timeout"
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "a9d15e73-2f68-4b41-9a37-8c62d4f1e5b9",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "failure"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "generative_text",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "Agent handoff summary",
+        "generativeText": {
+          "integrationName": "default",
+          "integrationType": "llmManaged",
+          "name": "handoffSummary",
+          "modelType": "anthropic.claude-sonnet-5-5",
+          "prompt": "TASK\nWrite a short handoff note for the specialist who is about to take this call, so the caller does not have to repeat themselves.\n---\nCONTEXT (the conversation so far)\n{System.transcript:NLX.System}\n---\nRULES\n- Write for the SPECIALIST, not the caller. Third person. No greeting, no sign-off.\n- Two or three sentences maximum. Cover: why they called, what was already done, and what they still need.\n- Only state what actually appears in the conversation above. Never invent a policy, claim, amount, or date.\n- Do not state or imply whether anything is covered, and do not predict a claim outcome.\n- CRITICAL FORMATTING: write plain prose only. Do NOT use the characters '&' or '=' anywhere in your answer (write the word 'and' instead of '&'). Do not use bullet points, line breaks, markdown, or quotation marks. The staff member sees this text as a single contact attribute value, so keep it to plain prose on one line.\n---\nOUTPUT\nOnly the handoff note. No commentary or reasoning.",
+          "includeTranscript": false,
+          "autoTranslate": true,
+          "maxTokens": 4000,
+          "temperature": 0.3
+        }
+      },
+      "canvasMetadata": {
+        "x": -240,
+        "y": -424,
+        "width": 240,
+        "height": 169,
+        "isMinimized": false,
+        "color": "orange"
+      }
+    },
+    "a9d15e73-2f68-4b41-9a37-8c62d4f1e5b9": {
+      "nodeId": "a9d15e73-2f68-4b41-9a37-8c62d4f1e5b9",
+      "childNodes": [
+        {
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "continuation"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "escalate",
+      "messages": [
+        {
+          "messageId": "d3e91b57-4a26-4c78-8f15-9b6d2e4a1c73",
+          "body": "Let me get you to a specialist who can help with that. I'll pass along what we've covered so you don't have to start over. One moment while I transfer you.",
+          "type": "text",
+          "skipTranslation": false,
+          "metadata": {
+            "alternatePhrasings": []
+          }
+        }
+      ],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "Transfer to a specialist (rewrite this message)"
+      },
+      "canvasMetadata": {
+        "x": -240,
+        "y": -227,
+        "width": 240,
+        "height": 167,
+        "isMinimized": false,
+        "color": "red"
+      }
+    },
+    "d0100000-0000-4000-8000-131938554444": {
+      "nodeId": "d0100000-0000-4000-8000-131938554444",
+      "childNodes": [
+        {
+          "nodeId": "8fcdc3b3-2358-4ced-a2cd-f20be239cac8",
+          "name": "",
+          "conditions": []
+        },
+        {
+          "nodeId": "a9d15e73-2f68-4b41-9a37-8c62d4f1e5b9",
+          "name": "",
+          "conditions": [
+            {
+              "left": {
+                "type": "node_status"
+              },
+              "operator": "eq",
+              "right": {
+                "type": "constant",
+                "value": "continuation"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "loop",
+      "messages": [],
+      "modalities": {},
+      "metadata": {
+        "stateModifications": [],
+        "name": "Recover (2 tries)",
+        "loop": {
+          "type": "range",
+          "start": 1,
+          "end": 2,
+          "name": "recover"
+        }
+      },
+      "canvasMetadata": {
+        "x": -560,
+        "y": -435,
+        "width": 240,
+        "height": 169,
+        "isMinimized": false,
+        "color": "red"
+      }
+    }
+  },
+  "aiDescription": "Insurance customer service agent for AnyCompany Insurance. Handles policy lookups, claim status inquiries, and filing a new claim for a car accident.",
+  "interruptible": false,
+  "untrained": true,
+  "slots": [],
+  "type": "multilingual",
+  "masterLanguageCode": "en-US",
+  "languageCodes": [
+    "en-US"
+  ],
+  "mirroring": "none"
+}

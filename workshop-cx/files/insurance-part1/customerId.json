@@ -1,0 +1,13 @@
+{
+  "key": "customerId",
+  "schema": {
+    "type": "string",
+    "isSensitive": false,
+    "title": "",
+    "description": "Customer ID in the shape of CUST-000"
+  },
+  "disallowExternalModification": true,
+  "tags": [],
+  "path": "",
+  "type": "text"
+}

@@ -1,0 +1,253 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Data requests module first-party setup for one Amazon Connect Customer instance: a Customer Profiles domain and a
+  Cases domain linked to the instance, a Follow-up case template, two seed customer profiles, and the
+  link from the instance to the scenario backend's account-snapshot Lambda function. Nested in
+  unified-workshop-stack.yaml so attendees never open the AWS console for the Data requests module.
+
+# ---------------------------------------------------------------------------
+# WHY THIS IS NESTED, AND WHY THE LAMBDA LINK IS MADE FROM BOTH SIDES
+# ---------------------------------------------------------------------------
+# Everything here needs the instance ID, which only the parent stack has, so it cannot be a separate
+# contentspec entry (Workshop Studio cannot pass one template's output into another's parameter).
+#
+# The account-snapshot Lambda function lives in scenario-backend.yaml, beside the table it reads, and
+# that stack is a separate contentspec entry. Workshop Studio does not promise which of the two
+# deploys first, so the link from instance to function is attempted by BOTH stacks and whichever
+# finishes second makes it:
+#   * scenario-backend.yaml links its function to the account's only Connect instance, if one exists;
+#   * this stack links the instance to that function by its fixed name, if the function exists.
+# Both are soft: a link that cannot be made yet is reported in an output, never as a failed stack,
+# because a failure here fails provisioning for every participant before anyone opens a page.
+#
+# NOTHING HERE IS PARTICIPANT DATA. The two profiles use names from the AWS fictitious content library
+# and example.com addresses. The account lives at most 72 hours, and deleting this stack deletes both
+# domains with everything in them.
+# ---------------------------------------------------------------------------
+
+Parameters:
+  ConnectInstanceId:
+    Type: String
+    Description: The Amazon Connect instance ID (the UUID at the end of the instance ARN).
+    AllowedPattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  SnapshotFunctionName:
+    Type: String
+    Default: acxd-account-snapshot
+    Description: >-
+      The account-snapshot function scenario-backend.yaml creates. Must match that template's fixed
+      FunctionName.
+    AllowedPattern: '^[A-Za-z0-9_-]{1,64}$'
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # Customer Profiles
+  # ---------------------------------------------------------------------------
+  # The domain name is derived from the instance ID so two instances in one account cannot collide.
+  # 30 days is plenty for an account that lives 72 hours; the domain is deleted with the stack anyway.
+  ProfilesDomain:
+    Type: AWS::CustomerProfiles::Domain
+    Properties:
+      DomainName: !Sub 'amazon-connect-${ConnectInstanceId}'
+      DefaultExpirationDays: 30
+
+  # This is what the console's "Enable Customer Profiles" does to connect the domain to the instance:
+  # an integration on the instance ARN for contact records (CTR). It is not a Connect integration
+  # association, which is why there is no AWS::Connect::IntegrationAssociation for profiles.
+  ProfilesIntegration:
+    Type: AWS::CustomerProfiles::Integration
+    Properties:
+      DomainName: !Ref ProfilesDomain
+      Uri: !Sub 'arn:${AWS::Partition}:connect:${AWS::Region}:${AWS::AccountId}:instance/${ConnectInstanceId}'
+      ObjectTypeName: CTR
+
+  # ---------------------------------------------------------------------------
+  # Cases
+  # ---------------------------------------------------------------------------
+  CasesDomain:
+    Type: AWS::Cases::Domain
+    Properties:
+      Name: !Sub 'cases-${ConnectInstanceId}'
+
+  CasesAssociation:
+    Type: AWS::Connect::IntegrationAssociation
+    Properties:
+      InstanceId: !Sub 'arn:${AWS::Partition}:connect:${AWS::Region}:${AWS::AccountId}:instance/${ConnectInstanceId}'
+      IntegrationType: CASES_DOMAIN
+      IntegrationArn: !GetAtt CasesDomain.DomainArn
+
+  # The Cases chapter's module selects this template by name. Title is the only required field, which
+  # is what the module fills in.
+  FollowUpTemplate:
+    Type: AWS::Cases::Template
+    Properties:
+      DomainId: !GetAtt CasesDomain.DomainId
+      Name: Follow-up
+      Description: Follow-up work the conversational agent could not finish. Data requests module.
+      Status: Active
+      RequiredFields:
+        - FieldId: title
+
+  # ---------------------------------------------------------------------------
+  # Seed profiles and the Lambda link: one small custom resource function
+  # ---------------------------------------------------------------------------
+  SetupRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole'
+      Policies:
+        - PolicyName: part10-setup
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Seed profiles in this stack's own domain only.
+              - Effect: Allow
+                Action:
+                  - profile:SearchProfiles
+                  - profile:CreateProfile
+                Resource: !Sub 'arn:${AWS::Partition}:profile:${AWS::Region}:${AWS::AccountId}:domains/amazon-connect-${ConnectInstanceId}'
+              # Link and unlink one function on one instance.
+              - Effect: Allow
+                Action:
+                  - connect:AssociateLambdaFunction
+                  - connect:DisassociateLambdaFunction
+                  - connect:ListLambdaFunctions
+                Resource: !Sub 'arn:${AWS::Partition}:connect:${AWS::Region}:${AWS::AccountId}:instance/${ConnectInstanceId}'
+              # Connect adds and removes the function's resource policy on the caller's behalf when it
+              # links the function, so the caller needs these on that one function.
+              - Effect: Allow
+                Action:
+                  - lambda:GetFunction
+                  - lambda:AddPermission
+                  - lambda:RemovePermission
+                  - lambda:GetPolicy
+                Resource: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${SnapshotFunctionName}'
+
+  SetupFn:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt SetupRole.Arn
+      Timeout: 90
+      Code:
+        ZipFile: |
+          import json
+          import time
+          import boto3
+          import cfnresponse
+
+          def seed_profiles(props):
+              cp = boto3.client('customer-profiles')
+              created = []
+              for p in props['Profiles']:
+                  found = cp.search_profiles(DomainName=props['DomainName'], KeyName='_account',
+                                             Values=[p['AccountNumber']]).get('Items', [])
+                  if found:
+                      continue
+                  cp.create_profile(DomainName=props['DomainName'], AccountNumber=p['AccountNumber'],
+                                    FirstName=p['FirstName'], LastName=p['LastName'],
+                                    EmailAddress=p['EmailAddress'], Attributes=p.get('Attributes', {}))
+                  created.append(p['AccountNumber'])
+              return {'Created': ','.join(created) or 'none'}
+
+          def link_function(props, request_type):
+              connect = boto3.client('connect')
+              lam = boto3.client('lambda')
+              instance, name = props['InstanceId'], props['FunctionName']
+              arn = None
+              for attempt in range(7):
+                  try:
+                      arn = lam.get_function(FunctionName=name)['Configuration']['FunctionArn']
+                      break
+                  except lam.exceptions.ResourceNotFoundException:
+                      # The scenario backend has not deployed yet. It links itself when it does.
+                      return {'Linked': 'false', 'Reason': f'{name} does not exist yet'}
+                  except Exception as e:
+                      # A role created or changed in this same deployment can take a minute to apply,
+                      # and GetFunction answers AccessDenied until it does. Measured at over 24 s
+                      # after a policy edit, so this waits up to 60 s before giving up softly.
+                      if 'AccessDenied' not in str(e) or attempt == 6:
+                          raise
+                      time.sleep(10)
+              if request_type == 'Delete':
+                  try:
+                      connect.disassociate_lambda_function(InstanceId=instance, FunctionArn=arn)
+                  except Exception as e:
+                      print(f'disassociate ignored: {e}')
+                  return {}
+              try:
+                  connect.associate_lambda_function(InstanceId=instance, FunctionArn=arn)
+              except connect.exceptions.ResourceConflictException:
+                  pass  # already linked, for example by the scenario backend
+              return {'Linked': 'true', 'Reason': arn}
+
+          def handler(event, context):
+              print(json.dumps({k: event.get(k) for k in ('RequestType', 'LogicalResourceId')}))
+              props = event['ResourceProperties']
+              data = {}
+              try:
+                  if props['Action'] == 'SeedProfiles':
+                      if event['RequestType'] != 'Delete':
+                          data = seed_profiles(props)
+                  elif props['Action'] == 'LinkFunction':
+                      data = link_function(props, event['RequestType'])
+                  cfnresponse.send(event, context, cfnresponse.SUCCESS, data, props['Action'])
+              except Exception as e:
+                  # Soft by design: report it, never fail provisioning over the Data requests module setup.
+                  print(f'error: {e}')
+                  cfnresponse.send(event, context, cfnresponse.SUCCESS,
+                                   {'Created': 'error', 'Linked': 'false', 'Reason': str(e)[:200]},
+                                   props['Action'])
+
+  # The first customer in most scenarios, and retail's named loyalty customer, plus retail banking's
+  # first customer. Names follow each scenario's seed data where it has one.
+  SeedProfiles:
+    Type: AWS::CloudFormation::CustomResource
+    DependsOn: ProfilesIntegration
+    Properties:
+      ServiceToken: !GetAtt SetupFn.Arn
+      Action: SeedProfiles
+      DomainName: !Ref ProfilesDomain
+      Profiles:
+        - AccountNumber: CUST-001
+          FirstName: John
+          LastName: Doe
+          EmailAddress: john_doe@example.com
+          Attributes: { preferredChannel: email }
+        - AccountNumber: CUST-12345
+          FirstName: Carlos
+          LastName: Salazar
+          EmailAddress: carlos_salazar@example.com
+          Attributes: { preferredChannel: email }
+
+  LinkSnapshotFunction:
+    Type: AWS::CloudFormation::CustomResource
+    Properties:
+      ServiceToken: !GetAtt SetupFn.Arn
+      Action: LinkFunction
+      InstanceId: !Ref ConnectInstanceId
+      FunctionName: !Ref SnapshotFunctionName
+
+Outputs:
+  ProfilesDomainName:
+    Description: Customer Profiles domain linked to the instance
+    Value: !Ref ProfilesDomain
+  CasesDomainId:
+    Description: Cases domain linked to the instance
+    Value: !GetAtt CasesDomain.DomainId
+  FollowUpTemplateId:
+    Description: The Follow-up case template
+    Value: !GetAtt FollowUpTemplate.TemplateId
+  SeededProfiles:
+    Description: Account numbers this deployment created (none means they already existed)
+    Value: !GetAtt SeedProfiles.Created
+  SnapshotFunctionLinked:
+    Description: Whether this stack linked the account-snapshot function (false is fine if the backend linked it)
+    Value: !GetAtt LinkSnapshotFunction.Linked

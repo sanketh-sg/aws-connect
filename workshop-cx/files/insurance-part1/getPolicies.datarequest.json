@@ -1,0 +1,305 @@
+{
+  "dataRequestId": "getPolicies",
+  "webhook": {
+    "version": "v3",
+    "sendContext": true,
+    "implementation": "external",
+    "method": "GET",
+    "environments": {
+      "production": {
+        "url": "{API_URL_Base:NLX.Secret}/insurance/policies?customerId={customerId}",
+        "headers": [
+          {
+            "key": "x-api-key",
+            "value": "{API_Key:NLX.Secret}",
+            "dynamic": false,
+            "required": false
+          }
+        ]
+      }
+    }
+  },
+  "description": "Get policies by customer ID",
+  "sensitive": false,
+  "streamStateModifications": false,
+  "tags": [],
+  "path": "",
+  "responseSchema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "isSensitive": false,
+        "title": "",
+        "description": ""
+      },
+      "policies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "coverageDetails": {
+              "type": "object",
+              "properties": {
+                "collision": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "comprehensive": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "liability": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "medicalPayments": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "uninsuredMotorist": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "dwelling": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "lossOfUse": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "personalProperty": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "beneficiaryRelation": {
+                  "type": "string",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "deathBenefit": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "termLength": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "beneficiaryName": {
+                  "type": "string",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "prescriptionDrugs": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "outOfPocketMax": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "emergencyRoom": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "preventiveCare": {
+                  "type": "string",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "medicalExpenses": {
+                  "type": "number",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "underlyingHomePolicy": {
+                  "type": "string",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                },
+                "underlyingAutoPolicy": {
+                  "type": "string",
+                  "isSensitive": false,
+                  "title": "",
+                  "description": ""
+                }
+              },
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "customerId": {
+              "type": "string",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "deductible": {
+              "type": "number",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "effectiveDate": {
+              "type": "string",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "expirationDate": {
+              "type": "string",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "insuredItems": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "itemId": {
+                    "type": "string",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "make": {
+                    "type": "string",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "model": {
+                    "type": "string",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "type": {
+                    "type": "string",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "value": {
+                    "type": "number",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "vin": {
+                    "type": "string",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "year": {
+                    "type": "number",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "squareFeet": {
+                    "type": "number",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  },
+                  "address": {
+                    "type": "string",
+                    "isSensitive": false,
+                    "title": "",
+                    "description": ""
+                  }
+                },
+                "isSensitive": false,
+                "title": "",
+                "description": ""
+              },
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "policyId": {
+              "type": "string",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "policyType": {
+              "type": "string",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "premium": {
+              "type": "number",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "premiumFrequency": {
+              "type": "string",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            },
+            "status": {
+              "type": "string",
+              "isSensitive": false,
+              "title": "",
+              "description": ""
+            }
+          },
+          "isSensitive": false,
+          "title": "",
+          "description": ""
+        },
+        "isSensitive": false,
+        "title": "",
+        "description": ""
+      }
+    },
+    "isSensitive": false,
+    "title": "",
+    "description": ""
+  }
+}

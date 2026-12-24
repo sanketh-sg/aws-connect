@@ -1,0 +1,721 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Agentic CX Designer workshop - hosted Touchpoint pages for Parts 7 and 8. One private S3 bucket
+  behind one CloudFront distribution serving a static site: a home page, the Part 7 Touchpoint
+  playground at /modalities/ and one Part 8 Live Sync app per industry at /live-sync/<industry>/.
+
+# ---------------------------------------------------------------------------------------------------
+# WHAT THIS IS FOR
+#
+# Business users in Parts 7 and 8 open a web page instead of a Code Editor. The pages are the same
+# projects the Code Editor runs, built by expansion/build-touchpoint-pages.sh into one zip. Settings
+# (instance, endpoints, API and Live Sync keys) are kept in the attendee's own browser, and the
+# pages send them only to the attendee's own APIs.
+#
+# On a Workshop Studio event the TouchpointPagesUrl output fills them in. At deploy time PrefillFn
+# reads the outputs of InstanceStackName and BackendStackName (instance ID, both endpoints, both flow
+# IDs, ApiUrl and ApiKey) and puts them in the link after a #. A browser never sends that part, so
+# CloudFront and its logs see only the plain address. The backend ApiKey is therefore in this
+# stack's TouchpointPagesUrl output, as it already is in the backend stack's ApiKey output. The two
+# Live Sync keys are never in the link; the attendee types them. PrefillFn logs value names only.
+#
+# WHAT IT HOLDS
+#
+#   SiteBucket      private, read only by this distribution through Origin Access Control
+#   Distribution    HTTPS only, managed security headers, one CloudFront Function that maps
+#                   /path/ to /path/index.html
+#   LogBucket       CloudFront access logs and S3 server access logs for SiteBucket, 30-day expiry;
+#                   deleted with the stack, emptied last by LogBucketCleaner
+#   LogBucketCleaner custom resource: on delete, after the site is gone, blocks new log writes and
+#                   empties LogBucket so the stack deletes cleanly and leaves nothing behind
+#   SiteDeployer    custom resource: unzips the site into SiteBucket on create/update, empties it
+#                   on delete so the stack deletes cleanly on a bring-your-own account
+#   PrefillLink     custom resource (PrefillFn, PrefillRole, PrefillLogGroup): on create and update,
+#                   builds TouchpointPagesUrl from the two stacks' outputs. Soft: a missing stack or
+#                   output is left out, and nothing found gives the plain address
+#
+# Nothing here serves requests or stores attendee data: the site is static files, and PrefillFn
+# runs only during a deploy.
+# ---------------------------------------------------------------------------------------------------
+
+Parameters:
+  SiteZipS3Path:
+    Type: String
+    Description: >-
+      Bucket and key of the built site, WITHOUT an s3:// scheme, e.g.
+      my-bucket/prefix/assets/touchpoint-pages.zip. On a Workshop Studio event this is set for you.
+    AllowedPattern: '^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+\.zip$'
+    ConstraintDescription: bucket/key/of/touchpoint-pages.zip, no s3:// prefix.
+  DeployToken:
+    Type: String
+    Default: '1'
+    Description: Change this value to re-copy the site from SiteZipS3Path without changing the path.
+  InstanceStackName:
+    Type: String
+    Default: unified-workshop-stack
+    Description: >-
+      Stack whose outputs carry ConnectInstanceId, ChatEndpoint, VoiceEndpoint, MainFlowId and
+      LiveSyncFlowId. On a Workshop Studio event this is the name Workshop Studio gives it. A stack that
+      does not exist is fine: the link then carries nothing from it.
+    AllowedPattern: '^[A-Za-z][A-Za-z0-9-]{0,127}$'
+  BackendStackName:
+    Type: String
+    Default: scenario-backend
+    Description: >-
+      Stack whose outputs carry ApiUrl and ApiKey (scenario-backend.yaml). On your own account, enter the
+      name you gave that stack to have the link fill in both values.
+    AllowedPattern: '^[A-Za-z][A-Za-z0-9-]{0,127}$'
+
+Resources:
+  # -------------------------------------------------------------------------------------------------
+  # Logs
+  # -------------------------------------------------------------------------------------------------
+  LogBucket:
+    Type: AWS::S3::Bucket
+    # DELETED with the stack, so a reused account is left clean. CloudFront and S3 deliver access logs
+    # minutes to hours after the request, so emptying this bucket alone would race late deliveries.
+    # LogBucketCleaner (below) is deleted after the Distribution, SiteBucket and LogBucketPolicy are
+    # gone; it first closes both write paths (ACLs off stops CloudFront delivery, a deny-PutObject
+    # policy stops everything else), then empties every version. Only then is this bucket deleted.
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_18
+            comment: >-
+              PRE-APPROVED EXCEPTION, AppSec ticket V2244519294. The Content Quality Program's "Static
+              Code Analysis - Approved Exceptions" list permits inline suppression of CKV_AWS_18 on a
+              logging TARGET bucket to prevent circular reference, which is precisely this resource: it
+              receives this stack's CloudFront access logs and the S3 server access logs for
+              SiteBucket. Public access blocked on all four settings, SSE-AES256, TLS-only access,
+              30-day expiry.
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      # CloudFront standard logging writes with an ACL grant, so ACLs have to stay enabled on this one
+      # bucket (BucketOwnerPreferred). Public ACLs are still blocked above.
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerPreferred
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-access-logs
+            Status: Enabled
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 1
+
+  LogBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    # Deleted BEFORE LogBucketCleaner, so CloudFormation's DeleteBucketPolicy cannot remove the
+    # cleaner's deny policy.
+    DependsOn: LogBucketCleaner
+    Properties:
+      Bucket: !Ref LogBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt LogBucket.Arn
+              - !Sub '${LogBucket.Arn}/*'
+            Condition:
+              Bool: { 'aws:SecureTransport': false }
+          - Sid: AllowS3ServerAccessLogs
+            Effect: Allow
+            Principal: { Service: logging.s3.amazonaws.com }
+            Action: s3:PutObject
+            Resource: !Sub '${LogBucket.Arn}/s3-access/*'
+            Condition:
+              StringEquals: { 'aws:SourceAccount': !Ref AWS::AccountId }
+
+  # On stack delete this runs AFTER Distribution, SiteBucket and LogBucketPolicy are gone (they all
+  # DependsOn it) and BEFORE LogBucket is deleted. It closes both log write paths, then empties the
+  # bucket in repeated passes so a late CloudFront or S3 delivery cannot fail the bucket delete.
+  LogBucketCleanerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: empty-log-bucket
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt LogBucketCleanerLogGroup.Arn
+              - Effect: Allow
+                Action:
+                  - s3:ListBucket
+                  - s3:ListBucketVersions
+                  - s3:PutBucketAcl
+                  - s3:PutBucketOwnershipControls
+                  - s3:PutBucketPolicy
+                Resource: !GetAtt LogBucket.Arn
+              - Effect: Allow
+                Action: [s3:DeleteObject, s3:DeleteObjectVersion]
+                Resource: !Sub '${LogBucket.Arn}/*'
+
+  LogBucketCleanerLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_158
+            comment: Holds only the clean-up function's own progress lines; default CloudWatch encryption.
+          - id: CKV_AWS_338
+            comment: Seven days is enough for a function that runs once, on stack delete.
+    Properties:
+      RetentionInDays: 7
+
+  LogBucketCleanerFn:
+    Type: AWS::Lambda::Function
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_116
+            comment: Custom resource handler; CloudFormation is the only caller.
+          - id: CKV_AWS_117
+            comment: Reaches only the S3 public endpoint; no VPC resource to reach.
+          - id: CKV_AWS_173
+            comment: No environment variables are set.
+          - id: CKV_AWS_115
+            comment: Runs only on stack create, update and delete; concurrency is bounded by CloudFormation.
+    Properties:
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt LogBucketCleanerRole.Arn
+      Timeout: 900
+      MemorySize: 256
+      LoggingConfig:
+        LogGroup: !Ref LogBucketCleanerLogGroup
+      Code:
+        ZipFile: |
+          import json, time, urllib.request
+          import boto3
+          s3 = boto3.client('s3')
+          def respond(event, status, reason=''):
+            body = json.dumps({'Status': status, 'Reason': reason or 'See CloudWatch Logs',
+              'PhysicalResourceId': event.get('PhysicalResourceId') or event['LogicalResourceId'],
+              'StackId': event['StackId'], 'RequestId': event['RequestId'],
+              'LogicalResourceId': event['LogicalResourceId'], 'Data': {}}).encode()
+            req = urllib.request.Request(event['ResponseURL'], data=body, method='PUT',
+              headers={'Content-Type': '', 'Content-Length': str(len(body))})
+            urllib.request.urlopen(req, timeout=30)
+          def close_writes(bucket, arn):
+            # CloudFront standard logging writes through an ACL grant: reset the ACL, then turn ACLs off.
+            for step in (lambda: s3.put_bucket_acl(Bucket=bucket, ACL='private'),
+                         lambda: s3.put_bucket_ownership_controls(Bucket=bucket,
+                           OwnershipControls={'Rules': [{'ObjectOwnership': 'BucketOwnerEnforced'}]})):
+              try:
+                step()
+              except Exception as e:
+                print('close_writes step failed, continuing:', repr(e))
+            # Anything else (S3 server access logging, a late delivery): deny every new object.
+            s3.put_bucket_policy(Bucket=bucket, Policy=json.dumps({'Version': '2012-10-17',
+              'Statement': [{'Sid': 'DenyNewObjectsDuringDelete', 'Effect': 'Deny', 'Principal': '*',
+                'Action': 's3:PutObject', 'Resource': arn + '/*'}]}))
+          def empty_once(bucket):
+            n = 0
+            for page in s3.get_paginator('list_object_versions').paginate(Bucket=bucket):
+              objs = [{'Key': o['Key'], 'VersionId': o['VersionId']}
+                      for o in page.get('Versions', []) + page.get('DeleteMarkers', [])]
+              for i in range(0, len(objs), 1000):
+                s3.delete_objects(Bucket=bucket, Delete={'Objects': objs[i:i + 1000], 'Quiet': True})
+              n += len(objs)
+            return n
+          def handler(event, context):
+            try:
+              if event['RequestType'] == 'Delete':
+                p = event['ResourceProperties']
+                bucket = p['LogBucket']
+                try:
+                  close_writes(bucket, p['LogBucketArn'])
+                  # Stop after two empty passes in a row, or before the Lambda timeout.
+                  quiet, deadline = 0, time.time() + 720
+                  while quiet < 2 and time.time() < deadline:
+                    removed = empty_once(bucket)
+                    print('removed', removed)
+                    quiet = quiet + 1 if removed == 0 else 0
+                    if quiet < 2:
+                      time.sleep(20)
+                except s3.exceptions.NoSuchBucket:
+                  pass
+              respond(event, 'SUCCESS')
+            except Exception as e:
+              print(repr(e))
+              respond(event, 'FAILED', str(e)[:200])
+
+  LogBucketCleaner:
+    Type: Custom::TouchpointPagesLogBucketCleaner
+    Properties:
+      ServiceToken: !GetAtt LogBucketCleanerFn.Arn
+      LogBucket: !Ref LogBucket
+      LogBucketArn: !GetAtt LogBucket.Arn
+
+  # -------------------------------------------------------------------------------------------------
+  # The site
+  # -------------------------------------------------------------------------------------------------
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    DependsOn: LogBucketCleaner # deleted before the cleaner empties LogBucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-replaced-site-files
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 1
+      LoggingConfiguration:
+        DestinationBucketName: !Ref LogBucket
+        LogFilePrefix: s3-access/
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt SiteBucket.Arn
+              - !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              Bool: { 'aws:SecureTransport': false }
+          # Read-only, and only through THIS distribution.
+          - Sid: AllowThisDistributionToRead
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                'AWS:SourceArn': !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  SiteOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-site'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # /live-sync/ and /live-sync/insurance (no slash) both need to land on an index.html: S3 behind
+  # OAC has no directory index of its own. A path ending in a slash is rewritten to its index.html and
+  # keeps its query string. A path without one gets a 301 to the same path with a slash, and that
+  # redirect drops the query string. Every link the site itself builds ends in a slash.
+  DirectoryIndexFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-index'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Rewrite /path/ to /path/index.html, and redirect /path to /path/
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          if (uri.endsWith('/')) {
+            request.uri = uri + 'index.html';
+          } else if (uri.split('/').pop().indexOf('.') === -1) {
+            return {
+              statusCode: 301,
+              statusDescription: 'Moved Permanently',
+              headers: { location: { value: uri + '/' } }
+            };
+          }
+          return request;
+        }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    DependsOn: LogBucketCleaner # deleted before the cleaner empties LogBucket
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_68
+            comment: >-
+              No WAF. The distribution serves only static files from a private bucket: there is no API,
+              no form handler and no compute behind it, so there is nothing for WAF rules to protect.
+              Each attendee's copy lives for one workshop session, and a web ACL would add a standing
+              per-stack charge to every event and bring-your-own account.
+          - id: CKV2_AWS_47
+            comment: >-
+              Log4j rule set requires WAF; see CKV_AWS_68. No Java, and no server-side code at all,
+              runs behind this distribution.
+          - id: CKV_AWS_174
+            comment: >-
+              Workshop Studio accounts have no domain, so this uses the default *.cloudfront.net
+              certificate, for which CloudFront does not apply MinimumProtocolVersion. The same
+              limitation is recorded for the Code Editor distribution (Workshop Studio PFR EE-6016).
+          - id: CKV_AWS_310
+            comment: >-
+              Single static origin. A failover origin would be a second copy of the same files in the
+              same account and region; the site holds no state that failover would protect.
+          - id: CKV_AWS_374
+            comment: >-
+              Workshop attendees join from every country, so there is no geography to restrict to.
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub 'ACXD workshop Touchpoint pages (${AWS::StackName})'
+        HttpVersion: http2and3
+        DefaultRootObject: index.html
+        PriceClass: PriceClass_All
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt SiteOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03 # Managed-SecurityHeadersPolicy
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt DirectoryIndexFunction.FunctionMetadata.FunctionARN
+        Logging:
+          Bucket: !GetAtt LogBucket.RegionalDomainName
+          Prefix: cloudfront/
+          IncludeCookies: false
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+          MinimumProtocolVersion: TLSv1.2_2021
+
+  # -------------------------------------------------------------------------------------------------
+  # Copy the site in; empty both buckets on delete
+  # -------------------------------------------------------------------------------------------------
+  SiteDeployerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole'
+      Policies:
+        - PolicyName: deploy-touchpoint-pages
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SiteZipS3Path}'
+              - Effect: Allow
+                Action: [s3:ListBucket, s3:ListBucketVersions]
+                Resource: !GetAtt SiteBucket.Arn
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject, s3:DeleteObjectVersion]
+                Resource: !Sub '${SiteBucket.Arn}/*'
+              - Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  SiteDeployerLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_158
+            comment: Holds only the deploy function's own progress lines; default CloudWatch encryption.
+          - id: CKV_AWS_338
+            comment: Seven days is enough for a function that runs on stack create, update and delete.
+    Properties:
+      RetentionInDays: 7
+
+  SiteDeployerFn:
+    Type: AWS::Lambda::Function
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_116
+            comment: Custom resource handler; CloudFormation is the only caller and retries by redeploying.
+          - id: CKV_AWS_117
+            comment: Reaches only S3 and CloudFront public endpoints; no VPC resource to reach.
+          - id: CKV_AWS_173
+            comment: No environment variables are set.
+          - id: CKV_AWS_115
+            comment: Runs only on stack create, update and delete; concurrency is bounded by CloudFormation.
+    Properties:
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt SiteDeployerRole.Arn
+      Timeout: 300
+      MemorySize: 512
+      LoggingConfig:
+        LogGroup: !Ref SiteDeployerLogGroup
+      Code:
+        ZipFile: |
+          import io, json, mimetypes, time, urllib.request, zipfile
+          import boto3
+          s3 = boto3.client('s3')
+          cf = boto3.client('cloudfront')
+          mimetypes.add_type('application/javascript', '.js')
+          mimetypes.add_type('application/json', '.json')
+          mimetypes.add_type('image/svg+xml', '.svg')
+          def respond(event, status, reason=''):
+            body = json.dumps({'Status': status, 'Reason': reason or 'See CloudWatch Logs',
+              'PhysicalResourceId': event.get('PhysicalResourceId') or event['LogicalResourceId'],
+              'StackId': event['StackId'], 'RequestId': event['RequestId'],
+              'LogicalResourceId': event['LogicalResourceId'], 'Data': {}}).encode()
+            req = urllib.request.Request(event['ResponseURL'], data=body, method='PUT',
+              headers={'Content-Type': '', 'Content-Length': str(len(body))})
+            urllib.request.urlopen(req, timeout=30)
+          def empty(bucket):
+            paginator = s3.get_paginator('list_object_versions')
+            for page in paginator.paginate(Bucket=bucket):
+              objs = [{'Key': o['Key'], 'VersionId': o['VersionId']}
+                      for o in page.get('Versions', []) + page.get('DeleteMarkers', [])]
+              for i in range(0, len(objs), 1000):
+                s3.delete_objects(Bucket=bucket, Delete={'Objects': objs[i:i + 1000], 'Quiet': True})
+          def deploy(p):
+            src_bucket, _, key = p['SiteZipS3Path'].partition('/')
+            data = s3.get_object(Bucket=src_bucket, Key=key)['Body'].read()
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+              for info in z.infolist():
+                name = info.filename
+                if info.is_dir() or name.startswith('/') or '..' in name.split('/'):
+                  continue
+                ctype = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+                s3.put_object(Bucket=p['SiteBucket'], Key=name, Body=z.read(info), ContentType=ctype)
+          def handler(event, context):
+            try:
+              p = event['ResourceProperties']
+              if event['RequestType'] == 'Delete':
+                try:
+                  empty(p['SiteBucket'])
+                except s3.exceptions.NoSuchBucket:
+                  pass
+              else:
+                deploy(p)
+                if event['RequestType'] == 'Update':
+                  cf.create_invalidation(DistributionId=p['DistributionId'], InvalidationBatch={
+                    'Paths': {'Quantity': 1, 'Items': ['/*']}, 'CallerReference': str(time.time())})
+              respond(event, 'SUCCESS')
+            except Exception as e:
+              print(repr(e))
+              respond(event, 'FAILED', str(e)[:200])
+
+  SiteDeployer:
+    Type: Custom::TouchpointPagesSite
+    # Depends on SiteBucket and Distribution, so on stack delete it runs FIRST and empties
+    # SiteBucket before CloudFormation removes it.
+    Properties:
+      ServiceToken: !GetAtt SiteDeployerFn.Arn
+      SiteZipS3Path: !Ref SiteZipS3Path
+      DeployToken: !Ref DeployToken
+      SiteBucket: !Ref SiteBucket
+      DistributionId: !Ref Distribution
+
+  # -------------------------------------------------------------------------------------------------
+  # The TouchpointPagesUrl link: the site address with the attendee's values after a #
+  # -------------------------------------------------------------------------------------------------
+  # Reads the outputs of the two stacks deployed before this one (Workshop Studio deploys the
+  # contentspec templates in order) and appends them to the site address as #setup=<base64url JSON>.
+  # The home page's prefill.js saves them where each page already reads its saved settings, then
+  # removes them from the address bar. Only the two Live Sync keys are left for the attendee to type:
+  # they belong to the attendee's ACXD application, which does not exist when this stack runs.
+  #
+  # WHO SEES WHAT. A browser never sends the part after # to a server, so CloudFront and its access
+  # logs never see these values; the site itself stays static, public and identical for everyone. The
+  # values travel only in this stack's output, which is participant-visible on the Event outputs page
+  # and readable by anyone with cloudformation:DescribeStacks in the account. That is the same audience
+  # as the scenario backend's own ApiKey output, so carrying the key here exposes it to nobody new. The
+  # link does reach browser history until prefill.js replaces it, in an account deleted within 72 hours.
+  #
+  # SOFT: a missing stack or output just leaves that value out. With nothing found, the output is the
+  # plain site address and every page asks for its values as before.
+  PrefillRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-two-stacks
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt PrefillLogGroup.Arn
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${InstanceStackName}/*'
+                  - !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${BackendStackName}/*'
+
+  PrefillLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_158
+            comment: Holds only which values were found, never the values; default CloudWatch encryption.
+          - id: CKV_AWS_338
+            comment: Seven days is enough for a function that runs on stack create and update.
+    Properties:
+      RetentionInDays: 7
+
+  PrefillFn:
+    Type: AWS::Lambda::Function
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_116
+            comment: Custom resource handler; CloudFormation is the only caller.
+          - id: CKV_AWS_117
+            comment: Reaches only the CloudFormation public endpoint; no VPC resource to reach.
+          - id: CKV_AWS_173
+            comment: No environment variables are set.
+          - id: CKV_AWS_115
+            comment: Runs only on stack create, update and delete; concurrency is bounded by CloudFormation.
+    Properties:
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt PrefillRole.Arn
+      Timeout: 60
+      MemorySize: 128
+      LoggingConfig:
+        LogGroup: !Ref PrefillLogGroup
+      Code:
+        ZipFile: |
+          import base64, json, os, urllib.request
+          import boto3
+          cf = boto3.client('cloudformation')
+          # Output key -> name in the link. prefill.js reads exactly these names.
+          FROM_INSTANCE = {'ConnectInstanceId': 'instanceId', 'ChatEndpoint': 'chatEndpoint',
+                           'VoiceEndpoint': 'voiceEndpoint', 'MainFlowId': 'mainFlowId',
+                           'LiveSyncFlowId': 'liveSyncFlowId'}
+          FROM_BACKEND = {'ApiUrl': 'apiUrl', 'ApiKey': 'apiKey'}
+          def respond(event, status, data, reason=''):
+            body = json.dumps({'Status': status, 'Reason': reason or 'See CloudWatch Logs',
+              'PhysicalResourceId': 'PrefillLink', 'StackId': event['StackId'],
+              'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId'],
+              'Data': data}).encode()
+            req = urllib.request.Request(event['ResponseURL'], data=body, method='PUT',
+              headers={'Content-Type': '', 'Content-Length': str(len(body))})
+            urllib.request.urlopen(req, timeout=30)
+          def outputs(stack):
+            try:
+              found = cf.describe_stacks(StackName=stack)['Stacks'][0].get('Outputs', [])
+            except Exception as e:
+              print(stack + ': not read (' + type(e).__name__ + ')')
+              return {}
+            return {o['OutputKey']: o.get('OutputValue', '') for o in found}
+          def link(domain, instance_stack, backend_stack):
+            values = {}
+            for stack, keys in ((instance_stack, FROM_INSTANCE), (backend_stack, FROM_BACKEND)):
+              have = outputs(stack)
+              for key, name in keys.items():
+                if have.get(key, '').strip():
+                  values[name] = have[key].strip()
+            base = 'https://' + domain + '/'
+            if not values:
+              return base, 'none'
+            values['region'] = os.environ['AWS_REGION']
+            blob = base64.urlsafe_b64encode(json.dumps(values, separators=(',', ':')).encode()).decode()
+            return base + '#setup=' + blob.rstrip('='), ','.join(sorted(values))
+          def handler(event, context):
+            p = event['ResourceProperties']
+            base = 'https://' + p['DomainName'] + '/'
+            try:
+              if event['RequestType'] == 'Delete':
+                respond(event, 'SUCCESS', {})
+                return
+              url, filled = link(p['DomainName'], p['InstanceStackName'], p['BackendStackName'])
+              # Names only: the values include the backend's API key and stay out of the logs.
+              print('link carries: ' + filled)
+              respond(event, 'SUCCESS', {'Url': url, 'Filled': filled})
+            except Exception as e:
+              print(repr(e))
+              respond(event, 'SUCCESS', {'Url': base, 'Filled': 'error'})
+
+  PrefillLink:
+    Type: Custom::TouchpointPagesPrefillLink
+    Properties:
+      ServiceToken: !GetAtt PrefillFn.Arn
+      DomainName: !GetAtt Distribution.DomainName
+      InstanceStackName: !Ref InstanceStackName
+      BackendStackName: !Ref BackendStackName
+      # A redeploy of the site rebuilds the link too, picking up anything that changed meanwhile.
+      DeployToken: !Ref DeployToken
+
+Outputs:
+  TouchpointPagesUrl:
+    Description: >-
+      Open this for Parts 7 and 8. On a Workshop Studio event it fills in your values: everything except
+      the two Live Sync keys.
+    Value: !GetAtt PrefillLink.Url
+  TouchpointPagesBaseUrl:
+    Description: The site address on its own, without your values.
+    Value: !Sub 'https://${Distribution.DomainName}/'
+  TouchpointPagesPrefill:
+    Description: Which values the TouchpointPagesUrl link carries (names only), or none.
+    Value: !GetAtt PrefillLink.Filled
+  ModalitiesUrl:
+    Description: Part 7 Touchpoint playground.
+    Value: !Sub 'https://${Distribution.DomainName}/modalities/'
+  LiveSyncUrl:
+    Description: Part 8 Live Sync - pick your industry.
+    Value: !Sub 'https://${Distribution.DomainName}/live-sync/'
+  SiteBucketName:
+    Description: The private bucket the pages are served from.
+    Value: !Ref SiteBucket

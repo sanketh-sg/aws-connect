@@ -1,0 +1,27 @@
+{
+  "dataRequestId": "createClaim",
+  "webhook": {
+    "version": "v3",
+    "sendContext": true,
+    "implementation": "external",
+    "method": "POST",
+    "environments": {
+      "production": {
+        "url": "{API_URL_Base:NLX.Secret}/insurance/claims?policyId={policyId}&customerId={customerId}&claimType={claimType}&incidentDate={incidentDate}&description={description}&amount={amount}",
+        "headers": [
+          {
+            "key": "x-api-key",
+            "value": "{API_Key:NLX.Secret}",
+            "dynamic": false,
+            "required": false
+          }
+        ]
+      }
+    }
+  },
+  "description": "File a claim; confirm first. policyId is POL-000. claimType: collision, comprehensive, property-damage, theft, medical, liability or other. incidentDate ISO-8601. amount is a number.",
+  "sensitive": false,
+  "streamStateModifications": true,
+  "tags": [],
+  "path": ""
+}

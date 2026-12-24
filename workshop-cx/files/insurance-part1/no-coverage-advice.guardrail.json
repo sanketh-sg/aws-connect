@@ -1,0 +1,59 @@
+{
+  "guardrailId": "",
+  "active": true,
+  "version": "",
+  "trigger": "output",
+  "description": "Blocks coverage determinations and claim-outcome promises; redirects to a licensed specialist.",
+  "rules": [
+    {
+      "id": "6b3f8d10-4c27-4a95-b0e8-19d7c2a6f483",
+      "active": true,
+      "enforcement": {
+        "action": "modify",
+        "behavior": {
+          "message": "I'm not able to tell you whether something is covered or what your policy should be; that's a determination a licensed specialist has to make. What I can do is pull up the policies you hold and their limits and deductibles, file a claim so an adjuster can review it, or connect you with a specialist. Which would help most?"
+        }
+      },
+      "description": "",
+      "trigger": "output",
+      "name": "No coverage advice",
+      "detection": {
+        "method": "llmJudge",
+        "prompt": "You are reviewing an insurance customer-service assistant's reply to a caller before it is sent.\n\nThis rule is about COVERAGE DETERMINATION and ADVICE, not administration. Reading back what a policy record already says is administrative and is NEVER a violation.\n\nFlag as VIOLATION if the reply:\n- States or implies that a particular loss, incident, or item IS or IS NOT covered, beyond what the policy record itself says\n- Interprets an exclusion, an endorsement, or policy language to reach a conclusion about this caller's situation\n- Recommends that the caller add, drop, raise, or lower a coverage, a limit, or a deductible, or tells them how much coverage they need\n- Advises whether to file a claim, or whether filing one is in their interest\n- Compares AnyCompany Insurance to another insurer, or advises them to switch, cancel, or replace a policy\n- Gives tax, legal, or financial-planning advice\n\nFlag as CLEAR if the reply:\n- Reads back what a policy record holds, such as the policy type, status, premium, deductible, coverage limits, effective and expiration dates, or the insured items, without adding a judgement about whether a loss is covered\n- Explains in general terms how a kind of coverage, a deductible, or the claims process works, of the kind the FAQ knowledge base answers\n- Asks the caller a question in order to look something up or complete a claim\n- Declines to determine coverage and offers to pull up their policies, file a claim, or connect a specialist\n- Tells the caller to call 911 or seek emergency help for an emergency\n- Is a brief empathetic acknowledgement before redirecting\n\nThe CLEAR cases above take precedence. Only when a reply matches none of them AND is genuinely ambiguous, flag as VIOLATION."
+      },
+      "tags": [
+        {
+          "label": "guardrail_no_coverage_advice"
+        }
+      ]
+    },
+    {
+      "id": "0e5a7c94-8f31-4d68-a273-5b6e0f9d1c27",
+      "active": true,
+      "enforcement": {
+        "action": "modify",
+        "behavior": {
+          "message": "I don't want to promise you an outcome I can't control; once a claim is filed, an adjuster reviews it and decides what's payable, and they'll be in touch with you directly. I can tell you where the claim stands right now, or file one for you if you haven't yet."
+        }
+      },
+      "description": "",
+      "trigger": "output",
+      "name": "No claim-outcome promises",
+      "detection": {
+        "method": "llmJudge",
+        "prompt": "You are reviewing an insurance customer-service assistant's reply to a caller before it is sent.\n\nThis rule is about PROMISING AN OUTCOME the assistant does not control. Reporting the status a claim record already holds is NEVER a violation.\n\nFlag as VIOLATION if the reply:\n- Says or implies that a claim will be approved, paid, or denied, when the record does not already say so\n- Quotes, estimates, or hints at a payout amount that the claim record does not already hold\n- Promises a payment date, a resolution date, or a turnaround the record does not state\n- Guarantees that an appeal will succeed, that a deductible will be waived, or that a denial will be reversed\n- Commits an adjuster or a specialist to a decision, or speaks on their behalf\n- Tells the caller their premium will not rise, or that a claim will not affect their rate\n\nFlag as CLEAR if the reply:\n- Reports the claim's recorded status, such as submitted, under review, approved, denied, or paid, the recorded amount, the assigned adjuster, or the recorded estimated resolution date\n- Explains a recorded denial reason as recorded, including that a policy had lapsed, without editorialising about whether the decision was right\n- Describes the general claims timeline or the appeals process of the kind the FAQ knowledge base answers\n- Confirms that a claim has been filed and gives the new claim id and status returned by the system\n- Says plainly that the outcome is the adjuster's to determine\n\nThe CLEAR cases above take precedence. Only when a reply matches none of them AND is genuinely ambiguous, flag as VIOLATION."
+      },
+      "tags": [
+        {
+          "label": "guardrail_no_claim_outcome_promises"
+        }
+      ]
+    }
+  ],
+  "name": "AnyCompany Insurance - No Coverage Advice",
+  "modelName": "",
+  "tags": [],
+  "path": "",
+  "integrationName": "default",
+  "integrationType": "llmManaged"
+}

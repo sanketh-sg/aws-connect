@@ -1,0 +1,8 @@
+﻿.tools/
+__pycache__/
+.pytest_cache/
+.superpowers/
+.env
+workshop-cx/files/day4/touchpoint-pages.zip
+workshop-cx/files/day4/site/
+workshop-cx/docs

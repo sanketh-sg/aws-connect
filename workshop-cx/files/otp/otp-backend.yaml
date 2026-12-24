@@ -1,0 +1,155 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Emails a 6-digit code to a customer and checks it. Called from two Connect flow modules, SendCode and CheckCode.
+
+Parameters:
+  SenderEmail:
+    Type: String
+    Description: The address codes are sent from. It must already be verified in Amazon SES in this Region.
+    AllowedPattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+
+Resources:
+  CodesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: workshop-otp
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  OtpRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole'
+      Policies:
+        - PolicyName: codes-and-email
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+                Resource: !GetAtt CodesTable.Arn
+              # In the SES sandbox the recipient is a verified identity too, so this covers both ends.
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource: !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/*'
+
+  OtpFn:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: workshop-otp
+      Description: Emails a one-time code and checks it.
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt OtpRole.Arn
+      Timeout: 8
+      # More memory also means more CPU, which keeps the first (cold) call short.
+      MemorySize: 1024
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref CodesTable
+          SENDER_EMAIL: !Ref SenderEmail
+      Code:
+        ZipFile: |
+          import hashlib, hmac, os, re, secrets, time
+          import boto3
+
+          CODE_LIFE = 300      # seconds a code works
+          TRIES = 3            # guesses per code
+          SENDS_PER_HOUR = 5   # codes per customer, across all chats
+          REPEAT = 15          # a second send this soon in one chat is a repeated call, not a new request
+
+          table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+          ses = boto3.client("ses")
+          Refused = table.meta.client.exceptions.ConditionalCheckFailedException
+
+
+          def hashed(salt, code):
+              return hashlib.sha256((salt + code).encode()).hexdigest()
+
+
+          def send(chat, p):
+              customer = p.get("customerId", "").strip().upper()
+              email = p.get("email", "").strip()
+              if not customer:
+                  return {"status": "ERROR"}
+              if "@" not in email:
+                  return {"status": "NO_EMAIL"}
+              sent = {"status": "SENT", "maskedEmail": email[0] + "***@" + email.split("@")[1]}
+              now = int(time.time())
+              code, salt = str(100000 + secrets.randbelow(900000)), secrets.token_hex(16)
+              try:
+                  table.put_item(
+                      Item={"pk": chat, "customerId": customer, "salt": salt, "hash": hashed(salt, code),
+                            "sentAt": now, "expiresAt": now + CODE_LIFE, "triesLeft": TRIES, "ttl": now + 3600},
+                      ConditionExpression="attribute_not_exists(pk) OR sentAt < :old OR customerId <> :c",
+                      ExpressionAttributeValues={":old": now - REPEAT, ":c": customer})
+              except Refused:
+                  return sent
+              try:
+                  table.update_item(
+                      Key={"pk": f"SENDS#{customer}#{now // 3600}"},
+                      UpdateExpression="ADD sends :one SET #t = :ttl",
+                      ConditionExpression="attribute_not_exists(sends) OR sends < :max",
+                      ExpressionAttributeNames={"#t": "ttl"},
+                      ExpressionAttributeValues={":one": 1, ":max": SENDS_PER_HOUR, ":ttl": now + 7200})
+                  ses.send_email(
+                      Source=os.environ["SENDER_EMAIL"],
+                      Destination={"ToAddresses": [email]},
+                      Message={"Subject": {"Data": "Your AnyCompany Insurance code"},
+                               "Body": {"Text": {"Data": f"Your code is {code}. It works for 5 minutes.\n\n"
+                                                         "If you did not ask for it, ignore this email."}}})
+              except Exception as e:
+                  table.delete_item(Key={"pk": chat})   # no email, so no live code
+                  if isinstance(e, Refused):
+                      return {"status": "LIMIT"}
+                  raise
+              return sent
+
+
+          def check(chat, p):
+              code = re.sub(r"\D", "", p.get("code", ""))
+              try:
+                  # Take a try first, in one atomic step, so simultaneous guesses can't get extra ones.
+                  item = table.update_item(
+                      Key={"pk": chat},
+                      UpdateExpression="ADD triesLeft :minus",
+                      ConditionExpression="triesLeft > :zero AND expiresAt > :now",
+                      ExpressionAttributeValues={":minus": -1, ":zero": 0, ":now": int(time.time())},
+                      ReturnValues="ALL_NEW")["Attributes"]
+              except Refused:
+                  return {"status": "FAILED"}
+              if hmac.compare_digest(hashed(item["salt"], code), item["hash"]):
+                  # Give the try back, so a repeat of this same call is accepted too.
+                  table.update_item(Key={"pk": chat}, UpdateExpression="ADD triesLeft :one",
+                                    ExpressionAttributeValues={":one": 1})
+                  return {"status": "VERIFIED", "customerId": item["customerId"]}
+              return {"status": "WRONG" if item["triesLeft"] > 0 else "FAILED"}
+
+
+          def handler(event, context):
+              try:
+                  details = event["Details"]
+                  p = {k: str(v or "") for k, v in (details.get("Parameters") or {}).items()}
+                  # The chat's ID comes from Connect itself, never from a parameter.
+                  chat = "CHAT#" + details["ContactData"]["ContactId"]
+                  result = {"send": send, "check": check}[p.get("action")](chat, p)
+              except Exception as e:
+                  print("error", type(e).__name__)   # never the message: it could hold an email address
+                  return {"status": "ERROR"}
+              print(p["action"], result["status"])   # never the code or the address
+              return result
+
+Outputs:
+  FunctionName:
+    Description: Add this function to your Connect instance.
+    Value: !Ref OtpFn

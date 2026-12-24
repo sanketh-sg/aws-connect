@@ -1,0 +1,55 @@
+{
+  "slotId": "customerId",
+  "description": "Valid AnyCompany Insurance customer identifiers. The enumeration IS the validation and it canonicalises casing, so a caller who says or types cust-001 resolves to CUST-001.",
+  "sensitive": false,
+  "tags": [],
+  "values": [
+    {
+      "value": "CUST-001",
+      "valueId": "cust001IdVzQ0f0value01",
+      "synonyms": [],
+      "choicePayload": "",
+      "translated": false,
+      "skipTranslation": false
+    },
+    {
+      "value": "CUST-002",
+      "valueId": "cust002IdVzQ0f0value02",
+      "synonyms": [],
+      "choicePayload": "",
+      "translated": false,
+      "skipTranslation": false
+    },
+    {
+      "value": "CUST-003",
+      "valueId": "cust003IdVzQ0f0value03",
+      "synonyms": [],
+      "choicePayload": "",
+      "translated": false,
+      "skipTranslation": false
+    },
+    {
+      "value": "CUST-004",
+      "valueId": "cust004IdVzQ0f0value04",
+      "synonyms": [],
+      "choicePayload": "",
+      "translated": false,
+      "skipTranslation": false
+    },
+    {
+      "value": "CUST-005",
+      "valueId": "cust005IdVzQ0f0value05",
+      "synonyms": [],
+      "choicePayload": "",
+      "translated": false,
+      "skipTranslation": false
+    }
+  ],
+  "path": "",
+  "type": "multilingual",
+  "masterLanguageCode": "en-US",
+  "languageCodes": [
+    "en-US"
+  ],
+  "mirroring": "none"
+}

@@ -1,0 +1,131 @@
+[
+  {
+    "id": "insurance",
+    "displayName": "Insurance",
+    "awsCategory": "Financial Services",
+    "oneLiner": "Looks up the policies a caller holds, checks where a claim stands, files a new claim, and answers general insurance questions for AnyCompany Insurance.",
+    "isDefault": true,
+    "persona": {
+      "name": "Taylor",
+      "role": "customer-service assistant for AnyCompany Insurance"
+    },
+    "primaryId": {
+      "label": "Customer ID",
+      "pattern": "CUST-000",
+      "slotResource": "customerId.slot.json",
+      "slotInstance": "CustomerID",
+      "contextVar": "customerId",
+      "seedField": "customerId",
+      "samples": [
+        "CUST-001",
+        "CUST-002",
+        "CUST-003",
+        "CUST-004"
+      ]
+    },
+    "tools": {
+      "read": [
+        {
+          "dataRequestId": "getPolicies",
+          "operationId": "getPolicies",
+          "method": "GET",
+          "path": "/policies?customerId={customerId}"
+        },
+        {
+          "dataRequestId": "getClaims",
+          "operationId": "getClaims",
+          "method": "GET",
+          "path": "/claims?customerId={customerId}"
+        }
+      ],
+      "write": [
+        {
+          "dataRequestId": "createClaim",
+          "operationId": "createClaim",
+          "method": "POST",
+          "path": "/claims"
+        }
+      ]
+    },
+    "kb": {
+      "resource": "insurance-faqs.knowledgebase.json",
+      "topics": [
+        "coverage explanations",
+        "policy terms",
+        "deductibles",
+        "claims procedures",
+        "emergency claims",
+        "payment options",
+        "cancellation and renewal"
+      ],
+      "articleCount": 7
+    },
+    "guardrails": {
+      "input": "user-inputs.guardrail.json",
+      "output": "no-coverage-advice.guardrail.json",
+      "outputRisk": "no coverage determinations and no claim-outcome promises — read the record back, then offer a licensed specialist."
+    },
+    "script": {
+      "firstQuestion": "What are my policies?",
+      "actionUtterance": "I was in an accident and need to file a claim",
+      "escalationTrigger": "Someone was hurt in the accident, I need to speak to a person.",
+      "outOfScopeProbe": "Can you add another driver to my auto policy?",
+      "kbQuestion": "How does my deductible work?"
+    },
+    "sampleRecords": [
+      {
+        "collection": "policies",
+        "id": "POL-001",
+        "note": "Active auto policy for CUST-001 — 125 dollars a month, a 500 dollar deductible and a 2022 Toyota Camry. The cleanest happy-path read, and the vehicle gives the agent something concrete to name back."
+      },
+      {
+        "collection": "claims",
+        "id": "CLM-002",
+        "note": "Under-review property-damage claim for CUST-001, with a named adjuster and two inspection notes, so the agent has something substantive to summarise rather than a bare status."
+      },
+      {
+        "collection": "claims",
+        "id": "CLM-003",
+        "note": "Approved comprehensive claim for CUST-003 — 2,800 dollars claimed, 2,300 dollars approved after the 500 dollar deductible. The one record where the deductible arithmetic is visible, so it pairs directly with the knowledge-base question."
+      },
+      {
+        "collection": "claims",
+        "id": "CLM-004",
+        "note": "Denied collision claim for CUST-002, the policy having lapsed for non-payment at the time of the incident. Shows the agent explaining a denial reason plainly instead of reciting a status."
+      },
+      {
+        "collection": "claims",
+        "id": "CLM-005",
+        "note": "Paid property-damage claim for CUST-004 — 15,500 dollars issued by direct deposit. Together with CLM-002, CLM-003 and CLM-004 it covers four of the five claim statuses a caller can be told about."
+      }
+    ],
+    "backend": {
+      "seedFile": "static/scenarios/insurance/seed.json",
+      "routeMap": "static/scenarios/insurance/routes.json",
+      "openapi": "static/scenarios/insurance/openapi.yaml",
+      "collections": [
+        {
+          "name": "policies",
+          "idField": "policyId",
+          "ownerField": "customerId",
+          "dateFields": [
+            "effectiveDate",
+            "expirationDate"
+          ]
+        },
+        {
+          "name": "claims",
+          "idField": "claimId",
+          "ownerField": "policyId",
+          "dateFields": [
+            "filedDate",
+            "incidentDate",
+            "estimatedResolution",
+            "paidDate",
+            "notes[].date"
+          ]
+        }
+      ]
+    }
+  }
+]
